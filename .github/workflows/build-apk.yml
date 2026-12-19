@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - "qare_aladad_android_source*.zip"
+      - "qare_aladad_android_source_updated.zip"
       - ".github/workflows/build-apk.yml"
 
 jobs:
@@ -30,7 +30,11 @@ jobs:
       - name: Prepare project
         run: |
           mkdir package
-          PACKAGE_ZIP=$(find . -maxdepth 1 -name "qare_aladad_android_source*.zip" | head -n 1)
+          PACKAGE_ZIP="qare_aladad_android_source_updated.zip"
+          if [ ! -f "$PACKAGE_ZIP" ]; then
+            echo "Updated Android source ZIP not found!"
+            exit 1
+          fi
           unzip -o "$PACKAGE_ZIP" -d package
           unzip -o package/qare-aladad-web.zip -d www
           npm init -y
