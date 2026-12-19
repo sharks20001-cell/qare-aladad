@@ -36,7 +36,7 @@ tr.selected{background:#e1f1ff}
 .hint{font-size:12px;color:#6b7f90;margin:8px 0}
 .notice{padding:12px;border:1px solid #f0d69c;border-radius:10px;background:#fff8e8;margin-top:14px}
 .photo{max-width:100%;max-height:220px;object-fit:contain;display:block;margin-top:10px}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.admin-tabs button{flex:1 1 120px}.admin-pane[hidden]{display:none}
 @media(max-width:700px){
  .app{display:block;min-height:0}
  aside{padding:8px}
@@ -126,16 +126,36 @@ tr.selected{background:#e1f1ff}
 <h2>القراءات المسجلة</h2><div id="historyTable"></div>
 </section>
 <section class="page" id="admin">
-<h2>لوحة الأدمن التجريبية</h2>
-<div class="panel">
-<p>إضافة مشترك أو قارئ، وتحديد القارئ المسؤول عن المشترك.</p>
-<div class="row"><div class="field"><label>اسم القارئ</label><input id="newReader" placeholder="اسم القارئ"></div><button onclick="addReader()">إضافة قارئ</button></div>
-<div class="row"><div class="field"><label>اسم المشترك</label><input id="newName" placeholder="اسم المشترك"></div><div class="field"><label>رقم الاشتراك</label><input id="newNo" placeholder="رقم الاشتراك"></div><div class="field"><label>المسار</label><input id="newRoute" placeholder="رقم المسار"></div></div>
-<button onclick="addCustomer()">إضافة مشترك</button>
-<label>توزيع المشتركين</label><div class="row"><div class="field"><select id="assignPerson"></select></div><div class="field"><select id="assignReader"></select></div><button onclick="assignCustomer()">إسناد للقارئ</button></div>
-<div id="adminTable"></div>
+<h2>لوحة إدارة النظام</h2>
+<div class="actions admin-tabs">
+<button class="secondary" onclick="adminTab('readers')">👥 القراء</button>
+<button class="secondary" onclick="adminTab('distribution')">📌 التوزيع</button>
+<button class="secondary" onclick="adminTab('areas')">🗺️ المناطق</button>
+<button class="secondary" onclick="adminTab('customersAdmin')">📁 المشتركين</button>
+<button class="secondary" onclick="adminTab('reports')">📊 التقارير</button>
 </div>
-<div class="notice">تنبيه أمان: كلمة مرور الأدمن في هذه النسخة التجريبية موجودة داخل كود الموقع العام، لذلك لا تستخدمها لحماية بيانات حقيقية. يلزم تسجيل دخول آمن وخادم مركزي للنسخة الفعلية.</div>
+<div id="admin-readers" class="admin-pane panel">
+<h2>إدارة القراء</h2><div class="row"><div class="field"><label>اسم القارئ الجديد</label><input id="newReader" placeholder="اسم القارئ"></div><button onclick="addReader()">إضافة قارئ</button></div>
+<div id="readerAdminTable"></div>
+</div>
+<div id="admin-distribution" class="admin-pane panel" hidden>
+<h2>توزيع المشتركين على القراء</h2><div class="grid"><div class="stat">إجمالي المشتركين<b id="adminTotal">0</b></div><div class="stat">غير مسندين<b id="adminUnassigned">0</b></div><div class="stat">عدد القراء<b id="adminReaderCount">0</b></div></div>
+<label>بحث بالاسم أو رقم الاشتراك</label><input id="bulkSearch" placeholder="ابحث عن مشترك" oninput="renderDistribution()">
+<div class="row"><div class="field"><label>المسار</label><select id="bulkRoute" onchange="renderDistribution()"></select></div><div class="field"><label>القارئ المطلوب</label><select id="bulkReader"></select></div></div>
+<div class="actions"><button class="secondary" onclick="toggleVisibleChecks(true)">تحديد الظاهر</button><button class="secondary" onclick="toggleVisibleChecks(false)">إلغاء التحديد</button><button class="green" onclick="bulkAssign()">إسناد المحدد</button><button class="danger" onclick="bulkUnassign()">سحب إسناد المحدد</button></div>
+<div id="distributionTable"></div>
+</div>
+<div id="admin-areas" class="admin-pane panel" hidden>
+<h2>إدارة المناطق والمسارات</h2><p class="hint">أضف المستوى الإداري المناسب لمكان العمل. البيانات هنا تنظيمية داخل النسخة التجريبية.</p>
+<div class="row"><div class="field"><label>نوع المنطقة</label><select id="areaType"><option>المحافظة</option><option>المركز / المدينة</option><option>الوحدة المحلية / الحي</option><option>القرية</option><option>المسار</option></select></div><div class="field"><label>اسم المنطقة أو رقم المسار</label><input id="areaName" placeholder="اكتب الاسم"></div><button onclick="addArea()">إضافة</button></div><div id="areasTable"></div>
+</div>
+<div id="admin-customersAdmin" class="admin-pane panel" hidden>
+<h2>إدارة بيانات المشتركين</h2><label>بحث بالاسم أو رقم الاشتراك</label><input id="adminCustomerSearch" placeholder="ابحث هنا" oninput="renderAdminCustomers()"><div id="adminCustomerTable"></div>
+</div>
+<div id="admin-reports" class="admin-pane panel" hidden>
+<h2>تقرير أحمال القراء</h2><div id="loadReport"></div><div class="actions"><button onclick="exportCSV()">تصدير بيانات المشتركين CSV</button><button class="secondary" onclick="backupJSON()">نسخة احتياطية JSON</button></div>
+</div>
+<div class="notice">تنبيه أمان: هذه لوحة تجريبية تحفظ البيانات على نفس المتصفح والجهاز فقط. لا تستخدم بيانات مشتركين حقيقية قبل إضافة خادم مركزي ومصادقة وصلاحيات آمنة.</div>
 </section>
 <section class="page" id="backup">
 <h2>التقارير والنسخ الاحتياطي</h2>
@@ -158,9 +178,10 @@ const seed=[
 let people=JSON.parse(localStorage.getItem('qare_people')||'null')||seed.map(x=>({id:x[0],route:x[1],no:x[2],name:x[3],reader:x[4],previous:0,current:null,photo:''}));
 let readers=JSON.parse(localStorage.getItem('qare_readers')||'null')||['إسلام الشركاسي'];
 let history=JSON.parse(localStorage.getItem('qare_history')||'[]');
+let areas=JSON.parse(localStorage.getItem('qare_areas')||'[]');
 let idx=0;
 const $=id=>document.getElementById(id);
-function save(){localStorage.setItem('qare_people',JSON.stringify(people));localStorage.setItem('qare_readers',JSON.stringify(readers));localStorage.setItem('qare_history',JSON.stringify(history));}
+function save(){localStorage.setItem('qare_people',JSON.stringify(people));localStorage.setItem('qare_readers',JSON.stringify(readers));localStorage.setItem('qare_history',JSON.stringify(history));localStorage.setItem('qare_areas',JSON.stringify(areas));}
 function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(id==='customers')renderCustomers();if(id==='history')renderHistory();if(id==='admin')renderAdmin();if(id==='reading')fillPeople();}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.page));
 function adminEntry(){let p=prompt('أدخل كلمة مرور الأدمن');if(p===ADMIN_PASSWORD)go('admin');else if(p!==null)alert('كلمة المرور غير صحيحة');}
@@ -178,12 +199,27 @@ function imageChosen(e){let f=e.target.files[0];if(!f)return;let rd=new FileRead
 function renderHistory(){$('historyTable').innerHTML=history.length?'<div style="overflow-x:auto"><table><tr><th>التاريخ</th><th>المشترك</th><th>رقم الاشتراك</th><th>السابقة</th><th>الحالية</th><th>الاستهلاك</th></tr>'+history.map(h=>`<tr><td>${esc(h.date)}</td><td>${esc(h.name)}</td><td>${esc(h.no)}</td><td>${h.previous}</td><td>${h.current}</td><td>${h.consumption}</td></tr>`).join('')+'</table></div>':'لا توجد قراءات مسجلة بعد';}
 function addReader(){let n=$('newReader').value.trim();if(!n)return alert('اكتب اسم القارئ');if(!readers.includes(n))readers.push(n);$('newReader').value='';save();renderAdmin();}
 function addCustomer(){let name=$('newName').value.trim(),no=$('newNo').value.trim(),route=$('newRoute').value.trim();if(!name||!no||!route)return alert('أكمل بيانات المشترك');if(people.some(p=>p.no===no))return alert('رقم الاشتراك موجود بالفعل');people.push({id:people.length+1,route,no,name,reader:'',previous:0,current:null,photo:''});$('newName').value=$('newNo').value=$('newRoute').value='';save();routes();stats();renderAdmin();}
-function renderAdmin(){ $('assignPerson').innerHTML=people.map((p,i)=>`<option value="${i}">${esc(p.name)} — ${esc(p.no)}</option>`).join('');$('assignReader').innerHTML=readers.map(r=>`<option>${esc(r)}</option>`).join('');$('adminTable').innerHTML=table(people);}
+function adminTab(name){document.querySelectorAll('.admin-pane').forEach(x=>x.hidden=x.id!=='admin-'+name);if(name==='readers')renderReaderAdmin();if(name==='distribution')renderDistribution();if(name==='areas')renderAreas();if(name==='customersAdmin')renderAdminCustomers();if(name==='reports')renderLoadReport();}
+function renderAdmin(){renderReaderAdmin();renderDistribution();renderAreas();renderAdminCustomers();renderLoadReport();}
+function renderReaderAdmin(){ $('readerAdminTable').innerHTML='<div style="overflow-x:auto"><table><tr><th>اسم القارئ</th><th>عدد المشتركين</th><th>الإجراء</th></tr>'+readers.map((r,i)=>{let n=people.filter(p=>p.reader===r).length;return `<tr><td>${esc(r)}</td><td>${n}</td><td><button class="secondary" onclick="renameReader(${i})">تعديل</button> <button class="danger" onclick="deleteReader(${i})">حذف</button></td></tr>`}).join('')+'</table></div>';}
+function renameReader(i){let v=prompt('اكتب الاسم الجديد للقارئ',readers[i]);if(!v||!v.trim())return;v=v.trim();let old=readers[i];if(readers.includes(v)&&v!==old)return alert('الاسم موجود بالفعل');readers[i]=v;people.forEach(p=>{if(p.reader===old)p.reader=v});save();renderAdmin();}
+function deleteReader(i){let r=readers[i];if(!confirm('حذف القارئ؟ سيتم جعل المشتركين المسندين إليه غير مسندين.'))return;people.forEach(p=>{if(p.reader===r)p.reader=''});readers.splice(i,1);save();renderAdmin();}
+function renderDistribution(){if(!$('distributionTable'))return;let q=($('bulkSearch').value||'').trim().toLowerCase(),route=$('bulkRoute').value;let routesList=[...new Set(people.map(p=>p.route))].sort();$('bulkRoute').innerHTML='<option value="">كل المسارات</option>'+routesList.map(r=>`<option value="${esc(r)}">${esc(r)}</option>`).join('');$('bulkRoute').value=route;$('bulkReader').innerHTML='<option value="">اختر القارئ</option>'+readers.map(r=>`<option>${esc(r)}</option>`).join('');let a=people.map((p,i)=>({...p,_i:i})).filter(p=>(!route||p.route===route)&&(!q||p.name.toLowerCase().includes(q)||p.no.includes(q)));$('adminTotal').textContent=people.length;$('adminUnassigned').textContent=people.filter(p=>!p.reader).length;$('adminReaderCount').textContent=readers.length;$('distributionTable').innerHTML='<div style="overflow-x:auto"><table><tr><th>تحديد</th><th>المسلسل</th><th>المسار</th><th>الاشتراك</th><th>الاسم</th><th>القارئ الحالي</th></tr>'+a.map(p=>`<tr><td><input type="checkbox" class="bulk-check" value="${p._i}" style="width:auto"></td><td>${p.id}</td><td>${esc(p.route)}</td><td>${esc(p.no)}</td><td>${esc(p.name)}</td><td>${esc(p.reader||'غير مسند')}</td></tr>`).join('')+'</table></div>';}
+function toggleVisibleChecks(v){document.querySelectorAll('.bulk-check').forEach(c=>c.checked=v);}
+function bulkAssign(){let r=$('bulkReader').value,ids=[...document.querySelectorAll('.bulk-check:checked')].map(c=>Number(c.value));if(!r)return alert('اختر القارئ أولاً');if(!ids.length)return alert('حدد مشتركًا واحدًا على الأقل');ids.forEach(i=>people[i].reader=r);save();renderAdmin();alert('تم إسناد '+ids.length+' مشترك للقارئ '+r);}
+function bulkUnassign(){let ids=[...document.querySelectorAll('.bulk-check:checked')].map(c=>Number(c.value));if(!ids.length)return alert('حدد المشتركين أولاً');ids.forEach(i=>people[i].reader='');save();renderAdmin();alert('تم سحب الإسناد من '+ids.length+' مشترك');}
+function renderAreas(){if(!$('areasTable'))return;$('areasTable').innerHTML=areas.length?'<table><tr><th>النوع</th><th>الاسم</th><th>إجراء</th></tr>'+areas.map((a,i)=>`<tr><td>${esc(a.type)}</td><td>${esc(a.name)}</td><td><button class="danger" onclick="deleteArea(${i})">حذف</button></td></tr>`).join('')+'</table>':'لم تتم إضافة مناطق بعد.';}
+function addArea(){let type=$('areaType').value,name=$('areaName').value.trim();if(!name)return alert('اكتب اسم المنطقة');if(areas.some(a=>a.type===type&&a.name===name))return alert('موجودة بالفعل');areas.push({type,name});$('areaName').value='';save();renderAreas();}
+function deleteArea(i){if(confirm('حذف هذا العنصر؟')){areas.splice(i,1);save();renderAreas();}}
+function renderAdminCustomers(){if(!$('adminCustomerTable'))return;let q=($('adminCustomerSearch').value||'').trim().toLowerCase(),a=people.map((p,i)=>({...p,_i:i})).filter(p=>!q||p.name.toLowerCase().includes(q)||p.no.includes(q));$('adminCustomerTable').innerHTML='<div style="overflow-x:auto"><table><tr><th>المسلسل</th><th>المسار</th><th>رقم الاشتراك</th><th>الاسم</th><th>القارئ</th><th>تعديل</th><th>حذف</th></tr>'+a.map(p=>`<tr><td>${p.id}</td><td>${esc(p.route)}</td><td>${esc(p.no)}</td><td>${esc(p.name)}</td><td>${esc(p.reader||'غير مسند')}</td><td><button class="secondary" onclick="editCustomer(${p._i})">تعديل</button></td><td><button class="danger" onclick="deleteCustomer(${p._i})">حذف</button></td></tr>`).join('')+'</table></div>';}
+function editCustomer(i){let p=people[i],name=prompt('اسم المشترك',p.name);if(name===null)return;let no=prompt('رقم الاشتراك',p.no);if(no===null)return;let route=prompt('المسار',p.route);if(route===null)return;if(!name.trim()||!no.trim()||!route.trim())return alert('البيانات لا يمكن أن تكون فارغة');if(people.some((x,j)=>j!==i&&x.no===no.trim()))return alert('رقم الاشتراك مستخدم لمشترك آخر');p.name=name.trim();p.no=no.trim();p.route=route.trim();save();routes();renderAdminCustomers();}
+function deleteCustomer(i){if(!confirm('تأكيد حذف المشترك وسجل قراءاته؟'))return;let no=people[i].no;people.splice(i,1);history=history.filter(h=>h.no!==no);save();stats();routes();renderAdminCustomers();}
+function renderLoadReport(){if(!$('loadReport'))return;$('loadReport').innerHTML='<table><tr><th>القارئ</th><th>عدد التكليفات</th><th>المتبقي حتى 5000</th><th>الحالة</th></tr>'+readers.map(r=>{let n=people.filter(p=>p.reader===r).length;return `<tr><td>${esc(r)}</td><td>${n}</td><td>${Math.max(0,5000-n)}</td><td>${n>5000?'تجاوز الحد':n>=4500?'اقترب من الحد':'طبيعي'}</td></tr>`}).join('')+'</table>';}
 function assignCustomer(){let p=people[Number($('assignPerson').value)],r=$('assignReader').value;if(!p||!r)return;p.reader=r;save();renderAdmin();alert('تم إسناد المشترك');}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function exportCSV(){let rows=[['المسلسل','المسار','رقم الاشتراك','اسم المشترك','القارئ','القراءة السابقة','القراءة الحالية'],...people.map(p=>[p.id,p.route,p.no,p.name,p.reader,p.previous,p.current??''])];let csv='\ufeff'+rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(',')).join('\n');download('meter-readings.csv',csv,'text/csv;charset=utf-8');}
-function backupJSON(){download('meter-backup.json',JSON.stringify({people,readers,history},null,2),'application/json');}
-function restoreJSON(e){let f=e.target.files[0];if(!f)return;let rd=new FileReader();rd.onload=()=>{try{let d=JSON.parse(rd.result);if(!Array.isArray(d.people))throw 0;people=d.people;readers=d.readers||[];history=d.history||[];save();routes();stats();renderAdmin();alert('تمت الاستعادة');}catch(_){alert('ملف النسخة غير صالح');}};rd.readAsText(f);}
+function backupJSON(){download('meter-backup.json',JSON.stringify({people,readers,history,areas},null,2),'application/json');}
+function restoreJSON(e){let f=e.target.files[0];if(!f)return;let rd=new FileReader();rd.onload=()=>{try{let d=JSON.parse(rd.result);if(!Array.isArray(d.people))throw 0;people=d.people;readers=d.readers||[];history=d.history||[];areas=d.areas||[];save();routes();stats();renderAdmin();alert('تمت الاستعادة');}catch(_){alert('ملف النسخة غير صالح');}};rd.readAsText(f);}
 function download(n,c,t){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([c],{type:t}));a.href=u;a.download=n;a.click();URL.revokeObjectURL(u);}
 
 function clearPdfImport(){$('pdfStatus').textContent='تم مسح النتائج.';$('pdfPreview').innerHTML='';$('pdfFile').value='';}
