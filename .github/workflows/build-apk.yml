@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - "*.zip"
+      - "qare_aladad_android_source*.zip"
       - ".github/workflows/build-apk.yml"
 
 jobs:
@@ -30,19 +30,18 @@ jobs:
       - name: Prepare project
         run: |
           mkdir package
-          PACKAGE_ZIP=$(find . -maxdepth 1 -name "*.zip" | head -n 1)
+          PACKAGE_ZIP=$(find . -maxdepth 1 -name "qare_aladad_android_source*.zip" | head -n 1)
           unzip -o "$PACKAGE_ZIP" -d package
           unzip -o package/qare-aladad-web.zip -d www
-          cd www
           npm init -y
           npm install @capacitor/core@6 @capacitor/android@6
           npm install --save-dev @capacitor/cli@6
-          npx cap init "Qare Aladad" "com.sharks20001cell.qarealadad" --web-dir .
+          npx cap init "Qare Aladad" "com.sharks20001cell.qarealadad" --web-dir www
           npx cap add android
           npx cap sync android
 
       - name: Build APK
-        working-directory: www/android
+        working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
@@ -51,4 +50,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: qare-aladad-apk
-          path: www/android/app/build/outputs/apk/debug/app-debug.apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
