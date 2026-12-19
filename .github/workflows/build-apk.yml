@@ -1,0 +1,54 @@
+
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "*.zip"
+      - ".github/workflows/build-apk.yml"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Prepare project
+        run: |
+          mkdir package
+          PACKAGE_ZIP=$(find . -maxdepth 1 -name "*.zip" | head -n 1)
+          unzip -o "$PACKAGE_ZIP" -d package
+          unzip -o package/qare-aladad-web.zip -d www
+          cd www
+          npm init -y
+          npm install @capacitor/core@6 @capacitor/android@6
+          npm install --save-dev @capacitor/cli@6
+          npx cap init "Qare Aladad" "com.sharks20001cell.qarealadad" --web-dir .
+          npx cap add android
+          npx cap sync android
+
+      - name: Build APK
+        working-directory: www/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Save APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: qare-aladad-apk
+          path: www/android/app/build/outputs/apk/debug/app-debug.apk
