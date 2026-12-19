@@ -63,6 +63,7 @@ tr.selected{background:#e1f1ff}
 <aside><nav>
 <button class="active" data-page="home">🏠 الرئيسية</button>
 <button data-page="customers">📁 قائمة المشتركين</button>
+<button data-page="importPdf">📄 استيراد مسطرة PDF</button>
 <button data-page="reading">📷 تسجيل القراءة</button>
 <button data-page="history">📋 القراءات المسجلة</button>
 <button data-page="admin">⚙️ إدارة الأدمن</button>
@@ -83,6 +84,23 @@ tr.selected{background:#e1f1ff}
 </div>
 <div class="notice">هذه نسخة تجريبية. البيانات محفوظة على نفس المتصفح والجهاز فقط، وليست متزامنة بين أجهزة القراء.</div>
 </section>
+
+<section class="page" id="importPdf">
+<h2>استيراد مسطرة PDF</h2>
+<div class="panel">
+<p>يدعم ملفات PDF النصية والملفات المصوّرة. اختر الملف ثم استخرج البيانات وراجعها قبل الحفظ.</p>
+<label>اختيار ملف المسطرة</label>
+<input id="pdfFile" type="file" accept="application/pdf,.pdf">
+<div class="actions">
+<button onclick="extractPdf()">استخراج بيانات المسطرة</button>
+<button class="secondary" onclick="clearPdfImport()">مسح النتائج</button>
+</div>
+<div id="pdfStatus" class="hint">لم يتم اختيار ملف بعد.</div>
+<div id="pdfPreview"></div>
+</div>
+<div class="notice">ملاحظة: دقة التعرف على المساطر المصوّرة تعتمد على وضوح الصورة وجودة المسح الضوئي. راجع الأسماء والأرقام والمسارات قبل الحفظ.</div>
+</section>
+
 <section class="page" id="customers">
 <h2>قائمة المشتركين</h2>
 <div class="row"><div class="field"><label>بحث بالاسم أو رقم الاشتراك</label><input id="search" placeholder="اكتب للبحث..." oninput="renderCustomers()"></div><div class="field"><label>المسار</label><select id="customerRoute" onchange="renderCustomers()"></select></div></div>
@@ -125,7 +143,10 @@ tr.selected{background:#e1f1ff}
 </section>
 </main>
 </div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script>
+if(window.pdfjsLib){pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";}
 const ADMIN_PASSWORD='2128';
 const seed=[
  [1,'101','50010001','أحمد محمود علي', 'إسلام الشركاسي'],
@@ -164,6 +185,68 @@ function exportCSV(){let rows=[['المسلسل','المسار','رقم الاش
 function backupJSON(){download('meter-backup.json',JSON.stringify({people,readers,history},null,2),'application/json');}
 function restoreJSON(e){let f=e.target.files[0];if(!f)return;let rd=new FileReader();rd.onload=()=>{try{let d=JSON.parse(rd.result);if(!Array.isArray(d.people))throw 0;people=d.people;readers=d.readers||[];history=d.history||[];save();routes();stats();renderAdmin();alert('تمت الاستعادة');}catch(_){alert('ملف النسخة غير صالح');}};rd.readAsText(f);}
 function download(n,c,t){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([c],{type:t}));a.href=u;a.download=n;a.click();URL.revokeObjectURL(u);}
+
+function clearPdfImport(){$('pdfStatus').textContent='تم مسح النتائج.';$('pdfPreview').innerHTML='';$('pdfFile').value='';}
+function parseMeterLines(text){
+ const out=[]; const lines=text.split(/\r?\n/).map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean);
+ for(const line of lines){
+  // Heuristic: serial, route, subscription number, then subscriber name.
+  const m=line.match(/^(\d{1,5})\s+(\d{1,5})\s+(\d{5,})\s+(.+)$/);
+  if(m) out.push({serial:Number(m[1]),route:m[2],no:m[3],name:m[4]});
+ }
+ return out;
+}
+async function extractPdf(){
+ const f=$('pdfFile').files[0]; if(!f)return alert('اختار ملف PDF الأول.');
+ if(!window.pdfjsLib)return alert('تعذر تحميل قارئ PDF. تأكد من اتصال الإنترنت ثم أعد المحاولة.');
+ $('pdfStatus').textContent='جاري قراءة صفحات PDF...';$('pdfPreview').innerHTML='';
+ try{
+  const data=new Uint8Array(await f.arrayBuffer());
+  const pdf=await pdfjsLib.getDocument({data}).promise;
+  let allText='',needsOCR=false;
+  for(let n=1;n<=pdf.numPages;n++){
+   $('pdfStatus').textContent=`قراءة الصفحة ${n} من ${pdf.numPages}...`;
+   const pg=await pdf.getPage(n),content=await pg.getTextContent();
+   const txt=content.items.map(i=>i.str).join(' ').trim();
+   if(txt.length>25){allText+='\n'+txt;}else needsOCR=true;
+  }
+  if(needsOCR){
+   if(!window.Tesseract)throw new Error('مكتبة التعرف الضوئي لم تُحمّل. تحقق من الإنترنت.');
+   const worker=await Tesseract.createWorker('ara+eng');
+   for(let n=1;n<=pdf.numPages;n++){
+    $('pdfStatus').textContent=`التعرف على الكتابة في الصفحة ${n} من ${pdf.numPages}...`;
+    const pg=await pdf.getPage(n),vp=pg.getViewport({scale:1.8});
+    const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+    canvas.width=vp.width;canvas.height=vp.height;
+    await pg.render({canvasContext:ctx,viewport:vp}).promise;
+    const result=await worker.recognize(canvas);
+    allText+='\n'+result.data.text;
+   }
+   await worker.terminate();
+  }
+  const rows=parseMeterLines(allText);
+  window.pdfImportRows=rows;
+  if(!rows.length){
+   $('pdfStatus').textContent='تمت قراءة الملف، لكن لم أتعرف تلقائيًا على صفوف بالترتيب المتوقع. راجع النص المستخرج أدناه؛ قد تختلف أعمدة المسطرة.';
+   $('pdfPreview').innerHTML='<textarea rows="12" style="width:100%">'+esc(allText.slice(0,12000))+'</textarea>';
+   return;
+  }
+  $('pdfStatus').textContent=`تم استخراج ${rows.length} مشترك. راجع النتائج قبل الحفظ.`;
+  $('pdfPreview').innerHTML='<div style="overflow-x:auto"><table><thead><tr><th>مسلسل</th><th>مسار</th><th>رقم اشتراك</th><th>اسم المشترك</th></tr></thead><tbody>'+rows.map((r,i)=>`<tr><td><input data-pdf="${i}" data-k="serial" value="${r.serial}"></td><td><input data-pdf="${i}" data-k="route" value="${esc(r.route)}"></td><td><input data-pdf="${i}" data-k="no" value="${esc(r.no)}"></td><td><input data-pdf="${i}" data-k="name" value="${esc(r.name)}"></td></tr>`).join('')+'</tbody></table></div><div class="actions"><button class="green" onclick="savePdfImport()">اعتماد وحفظ المشتركين</button></div>';
+ }catch(err){$('pdfStatus').textContent='حصلت مشكلة أثناء قراءة الملف: '+err.message;}
+}
+function savePdfImport(){
+ const rows=window.pdfImportRows||[];
+ document.querySelectorAll('[data-pdf]').forEach(el=>{const r=rows[Number(el.dataset.pdf)];if(r)r[el.dataset.k]=el.dataset.k==='serial'?Number(el.value):el.value.trim();});
+ let added=0;
+ for(const r of rows){
+  if(!r.no||!r.name||!r.route)continue;
+  if(people.some(p=>p.no===String(r.no)))continue;
+  people.push({id:people.length+1,route:String(r.route),no:String(r.no),name:String(r.name),reader:'',previous:0,current:null,photo:''});added++;
+ }
+ save();routes();stats();$('pdfStatus').textContent=`تم حفظ ${added} مشترك جديد. تم تجاهل أرقام الاشتراك المكررة.`;renderCustomers();
+}
+
 routes();stats();fillPeople();
 </script>
 </body></html>
