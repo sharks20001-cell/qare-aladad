@@ -1,153 +1,169 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>برنامج قراءة العدادات - نسخة تجريبية</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>برنامج قراءة العدادات</title>
 <style>
 :root{--navy:#082b50;--blue:#0876c9;--pale:#edf4fa;--line:#c9d6e2;--green:#159447;--orange:#e58a22}
-*{box-sizing:border-box;min-width:0}html,body{width:100%;max-width:100%;overflow-x:hidden}body{margin:0;background:#eef2f6;color:#14283b;font-family:Tahoma,Arial,sans-serif}
-header{background:linear-gradient(110deg,#061f3d,#0a477b);color:white;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.brand{font-size:20px;font-weight:bold}.sub{font-size:12px;opacity:.85;margin-top:5px}
+*{box-sizing:border-box;min-width:0}
+html,body{width:100%;max-width:100%;margin:0;overflow-x:hidden;font-family:Tahoma,Arial,sans-serif;background:var(--pale);color:#173b55}
+header{background:linear-gradient(110deg,#061f3d,#0a477b);color:#fff;padding:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-size:21px;font-weight:bold}.sub{font-size:12px;opacity:.85;margin-top:5px}
+button,input,select{font:inherit}
+button{cursor:pointer;border:0;border-radius:10px;padding:12px 14px;background:#0876c9;color:white;font-weight:bold;max-width:100%}
+button.secondary{background:#e5edf4;color:#173b55;border:1px solid #bdcbd8}
+button.green{background:#168b48;color:white}
+button.danger{background:#a83232;color:white}
 .app{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:calc(100vh - 68px);width:100%;max-width:100%}
 aside{background:#082b50;padding:12px;color:white}
-nav button{display:block;width:100%;text-align:right;margin:7px 0;padding:14px 12px;border:1px solid #315575;border-radius:9px;background:#0b365f;color:white;font-size:15px;cursor:pointer}
+nav button{display:block;width:100%;text-align:right;margin:7px 0;padding:13px 12px;border:1px solid #315575;background:transparent}
 nav button.active,nav button:hover{background:#0876c9;border-color:#48a8ed}
-main{padding:16px;max-width:1250px;width:100%;min-width:0;margin:auto}
+main{padding:16px;width:100%;max-width:1250px;margin:auto}
 .page{display:none}.page.active{display:block}
 h2{margin:4px 0 14px;color:#0a365f;font-size:21px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
-.stat,.panel{background:white;border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:0 2px 8px #173b5510}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.stat,.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 2px 8px #173b5510}
 .stat{text-align:center;font-weight:bold}.stat b{display:block;font-size:26px;margin-top:5px;color:#0b477b}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-button,.btn{cursor:pointer;border:0;border-radius:8px;padding:11px 15px;font:inherit}
-.primary{background:#0876c9;color:white}.success{background:#168b48;color:white}.mutedbtn{background:#e5edf4;color:#173b5b}
-input,select{font:inherit;padding:11px;border:1px solid #bdcbd8;border-radius:8px;background:white;min-width:0}
-select{flex:1;min-width:180px}input{width:100%}
 label{font-weight:bold;font-size:14px;display:block;margin:10px 0 6px}
-table{width:100%;max-width:100%;table-layout:fixed;border-collapse:collapse;background:white;margin-top:10px}th,td{overflow-wrap:anywhere;word-break:break-word}
-th,td{border:1px solid #d3dde6;padding:10px;text-align:right}th{background:#102f52;color:white}
-tr.selected{background:#e1f1ff}tr{cursor:pointer}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.kv{display:flex;justify-content:space-between;padding:10px;border-bottom:1px solid #e4eaf0}
-.badge{border-radius:20px;padding:4px 9px;font-size:12px;background:#e7f7ed;color:#08773a}
-.badge.pending{background:#fff1dc;color:#9b5900}
-.photo{height:170px;border:2px dashed #b9cbdc;border-radius:10px;background:#f6f9fc;display:flex;align-items:center;justify-content:center;color:#61778a;overflow:hidden;margin:10px 0}
-.photo img{max-width:100%;max-height:100%;object-fit:contain}
-.actions{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:14px}
-small,.hint{color:#63788b;font-size:12px}.notice{padding:10px;background:#fff8e8;border:1px solid #f0d69c;border-radius:8px;margin:10px 0}
-@media(max-width:760px){
-  .app{grid-template-columns:minmax(0,1fr);min-height:0;width:100%}
-  aside{padding:8px;width:100%;min-width:0}
-  nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:100%;min-width:0}
-  nav button{white-space:normal;overflow-wrap:anywhere;width:100%;min-width:0;margin:0;padding:10px 7px;font-size:12px;line-height:1.35;text-align:center}
-  .two{grid-template-columns:minmax(0,1fr);gap:10px}
-  .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-  .stat{padding:8px 4px;font-size:11px;overflow-wrap:anywhere}
-  .stat b{font-size:19px}
-  main{padding:9px;width:100%;min-width:0}
-  header{padding:11px;gap:7px;align-items:flex-start}
-  .brand{font-size:16px}
-  .panel{padding:10px;min-width:0}
-  .row{width:100%;min-width:0;gap:7px}
-  .row select,.row input{width:100%;min-width:0;flex:1 1 100%}
-  .actions{gap:7px}
-  .actions button{flex:1 1 100%;min-width:0;font-size:13px;padding:10px 8px}
-  table{font-size:11px}
-  th,td{padding:6px 4px}
-  h2{font-size:19px}
+input,select{width:100%;padding:11px;border:1px solid #bdcbd8;border-radius:9px;background:white;color:#173b55}
+.field{flex:1 1 180px}
+table{width:100%;max-width:100%;border-collapse:collapse;background:white;margin-top:10px}
+th,td{border:1px solid #d3dce6;padding:9px;text-align:right;overflow-wrap:anywhere}
+th{background:#102f52;color:white}
+tr.selected{background:#e1f1ff}
+.hint{font-size:12px;color:#6b7f90;margin:8px 0}
+.notice{padding:12px;border:1px solid #f0d69c;border-radius:10px;background:#fff8e8;margin-top:14px}
+.photo{max-width:100%;max-height:220px;object-fit:contain;display:block;margin-top:10px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+@media(max-width:700px){
+ .app{display:block;min-height:0}
+ aside{padding:8px}
+ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ nav button{margin:0;padding:10px 6px;font-size:13px;text-align:center}
+ main{padding:12px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .stat,.panel{padding:11px}
+ header{padding:13px}
+ .brand{font-size:18px}
+ table{font-size:12px}
+ th,td{padding:7px 5px}
 }
-@media(max-width:380px){.grid{grid-template-columns:1fr}.stat b{font-size:18px}nav button{font-size:11px}.row button{flex:1 1 100%}th,td{font-size:10px;padding:5px 3px}}
-
-@media(max-width:600px){header .row{width:100%!important;justify-content:space-between}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}#admin .two{grid-template-columns:1fr}#admin table{font-size:10px}}
-</style></head>
+@media(max-width:390px){.grid{grid-template-columns:1fr 1fr}.row>*{flex:1 1 100%}}
+</style>
+</head>
 <body>
-<header><div><div class="brand">💧 برنامج قراءة العدادات</div><div class="sub">نسخة تجريبية — إدارة المدن وتوزيع تكليفات القرّاء</div></div><div class="row" style="width:auto"><span>القارئ: إسلام الشركاسي</span><button class="mutedbtn" onclick="adminEntry()" title="لوحة المسؤول">⚙️ الأدمن</button></div></header>
+<header>
+ <div><div class="brand">💧 برنامج قراءة العدادات</div><div class="sub">نسخة تجريبية — إدارة المشتركين وتسجيل القراءات</div></div>
+ <div id="readerName">القارئ: إسلام الشركاسي</div>
+ <button class="secondary" onclick="adminEntry()">⚙️ الأدمن</button>
+</header>
 <div class="app">
 <aside><nav>
 <button class="active" data-page="home">🏠 الرئيسية</button>
-<button data-page="routes">🗂️ قائمة المشتركين</button>
+<button data-page="customers">📁 قائمة المشتركين</button>
 <button data-page="reading">📷 تسجيل القراءة</button>
-<button id="importNav">📄 استيراد مسطرة PDF</button>
 <button data-page="history">📋 القراءات المسجلة</button>
+<button data-page="admin">⚙️ إدارة الأدمن</button>
 <button data-page="backup">📊 التقارير والنسخ الاحتياطي</button>
-</nav><input id="pdfFile" type="file" accept="application/pdf" hidden><div class="sub" id="pdfStatus">لم يتم استيراد ملف بعد</div></aside>
+</nav></aside>
 <main>
 <section class="page active" id="home">
 <h2>الرئيسية</h2>
-<div class="grid"><div class="stat">إجمالي المشتركين<b id="total">15</b></div><div class="stat">تمت قراءتهم<b id="done">0</b></div><div class="stat">متبقي<b id="remain">15</b></div></div>
-<div class="panel"><h3>ابدأ القراءة</h3><label>اختيار المسار</label><select id="homeRoute"></select><p class="hint" id="routeCount"></p><div class="actions"><button class="primary" onclick="go('routes')">عرض المشتركين ←</button><button class="success" onclick="startNext()">ابدأ بأول مشترك غير مقروء</button></div></div>
-<div class="notice">هذه نسخة تجريبية ببيانات وهمية. استيراد PDF في هذه النسخة يعرض اسم الملف فقط؛ ربط محلل PDF الحقيقي سيتم بعد اختبار شكل مسطرة الشركة.</div>
+<div class="grid">
+<div class="stat">إجمالي المشتركين<b id="total">0</b></div>
+<div class="stat">تمت قراءتهم<b id="done">0</b></div>
+<div class="stat">متبقي<b id="remaining">0</b></div>
+</div>
+<div class="panel">
+<h2>ابدأ القراءة</h2>
+<label>اختيار المسار</label><select id="routeSelect"></select>
+<div class="actions"><button onclick="showRoute()">عرض المشتركين</button><button class="green" onclick="go('reading')">ابدأ بأول مشترك غير مقروء</button></div>
+</div>
+<div class="notice">هذه نسخة تجريبية. البيانات محفوظة على نفس المتصفح والجهاز فقط، وليست متزامنة بين أجهزة القراء.</div>
 </section>
-<section class="page" id="routes">
-<h2>قائمة المشتركين</h2><div class="panel"><div class="row"><label>المسار</label><select id="routeSelect"></select><input id="search" placeholder="ابحث بالاسم أو رقم الاشتراك" oninput="renderList()"></div><p class="hint" id="listCount"></p><div style="overflow:auto"><table><thead><tr><th>مسلسل</th><th>رقم الاشتراك</th><th>اسم المشترك</th><th>الحالة</th></tr></thead><tbody id="peopleRows"></tbody></table></div></div>
+<section class="page" id="customers">
+<h2>قائمة المشتركين</h2>
+<div class="row"><div class="field"><label>بحث بالاسم أو رقم الاشتراك</label><input id="search" placeholder="اكتب للبحث..." oninput="renderCustomers()"></div><div class="field"><label>المسار</label><select id="customerRoute" onchange="renderCustomers()"></select></div></div>
+<div id="customerTable"></div>
 </section>
 <section class="page" id="reading">
-<h2>تسجيل قراءة العداد</h2><div class="two"><div class="panel"><h3>بيانات المشترك</h3><div class="kv"><b>المسلسل</b><span id="rSerial">1</span></div><div class="kv"><b>المسار</b><span id="rRoute">101</span></div><div class="kv"><b>رقم الاشتراك</b><span id="rSub">50010001</span></div><div class="kv"><b>الاسم</b><span id="rName">أحمد محمود علي</span></div>
-<label>القراءة السابقة</label><input id="previous" value="1256" readonly><label>القراءة الحالية</label><input id="current" type="number" inputmode="numeric" placeholder="اكتب القراءة الحالية"><label>الاستهلاك</label><input id="consumption" readonly placeholder="يحسب تلقائيًا"></div>
-<div class="panel"><h3>تصوير العداد</h3><div class="photo" id="photoBox">📷 لم يتم التقاط صورة</div><label class="btn primary" for="cameraInput">📸 التقاط صورة بالكاميرا</label><input id="cameraInput" type="file" accept="image/*" capture="environment" hidden><label class="btn mutedbtn" for="galleryInput">اختيار صورة من المعرض</label><input id="galleryInput" type="file" accept="image/*" hidden><small>الصورة تحفظ محليًا في هذه النسخة التجريبية عند الحفظ.</small></div></div>
-<div class="actions"><button class="mutedbtn" onclick="move(-1)">السابق</button><button class="success" onclick="saveReading()">حفظ القراءة</button><button class="primary" onclick="saveAndNext()">حفظ والانتقال للتالي ←</button></div>
-</section>
-<section class="page" id="history"><h2>القراءات المسجلة</h2><div class="panel"><div style="overflow:auto"><table><thead><tr><th>المسلسل</th><th>الاشتراك</th><th>الاسم</th><th>القراءة</th><th>الاستهلاك</th></tr></thead><tbody id="historyRows"></tbody></table></div></div></section>
-<section class="page" id="admin">
-<h2>⚙️ لوحة Administrator</h2>
-<div class="notice">لوحة تجريبية محلية على هذا الجهاز. كلمة المرور التجريبية تم تغييرها. لا تستخدمها لحماية بيانات حقيقية أو بيانات مشتركين فعلية.</div>
+<h2>تسجيل القراءة</h2>
 <div class="panel">
-<div class="two"><div><label>المحافظة</label><select id="adminGov"><option>الغربية</option></select></div><div><label>المدينة / المركز</label><select id="adminCity"><option>قطور</option><option>بسيون</option><option>زفتى</option><option>السنطة</option><option>كفر الزيات</option></select></div><div><label>القرية</label><div class="row"><select id="adminVillage"></select><button class="mutedbtn" type="button" onclick="addVillage()">＋ إضافة قرية</button></div></div><div><label>القارئ المراد الإسناد إليه</label><div class="row"><select id="adminReader"></select><button class="mutedbtn" type="button" onclick="addReader()">＋ إضافة قارئ</button></div></div></div>
-<div class="grid" style="margin-top:12px"><div class="stat">إجمالي القرية<b>10,000</b></div><div class="stat">المحدد الآن<b id="adminSelected">0</b></div><div class="stat">المسند للقارئ<b id="adminAssigned">0</b></div></div>
-<div class="row"><button class="mutedbtn" onclick="toggleAllAdmin(true)">تحديد الكل</button><button class="mutedbtn" onclick="toggleAllAdmin(false)">إلغاء التحديد</button><button class="primary" onclick="assignSelected()">إسناد المحدد للقارئ</button><button class="success" onclick="unassignSelected()">سحب الإسناد</button></div>
-<p class="hint">بيانات توضيحية: 20 مشتركًا تجريبيًا. القائمة تعرض مشتركي القرية المحددة فقط. يمكنك تحديد مجموعة وإسنادها لقارئ، أو سحبها منه. التغييرات تُحفظ على هذا المتصفح فقط.</p><div class="row" style="margin:10px 0"><input id="adminSearch" placeholder="بحث برقم الاشتراك أو اسم المشترك" oninput="renderAdmin()"><button class="mutedbtn" onclick="clearReaderFilter()">عرض كل المشتركين بالقرية</button></div>
-<div style="overflow:auto"><table><thead><tr><th style="width:42px">تحديد</th><th>رقم الاشتراك</th><th>اسم المشترك</th><th>القارئ الحالي</th></tr></thead><tbody id="adminRows"></tbody></table></div>
-</div></section>
-<section class="page" id="backup"><h2>التقارير والنسخ الاحتياطي</h2><div class="panel"><p>تصدير القراءات المسجلة بصيغة CSV لفتحها في Excel، أو حفظ نسخة احتياطية JSON.</p><div class="actions"><button class="primary" onclick="exportCSV()">تصدير Excel (CSV)</button><button class="mutedbtn" onclick="backupJSON()">نسخة احتياطية JSON</button></div></div></section>
-</main></div>
+<label>اختيار المشترك</label><select id="personSelect" onchange="loadPerson()"></select>
+<div class="grid">
+<div><label>رقم الاشتراك</label><input id="subNo" readonly></div>
+<div><label>القراءة السابقة</label><input id="previous" readonly></div>
+<div><label>المسار</label><input id="route" readonly></div>
+</div>
+<label>القراءة الحالية</label><input id="current" type="number" min="0" inputmode="decimal">
+<label>صورة العداد</label><input id="cameraInput" type="file" accept="image/*" capture="environment" onchange="imageChosen(event)">
+<img id="preview" class="photo" hidden>
+<div class="actions"><button class="green" onclick="saveAndNext()">حفظ والانتقال للتالي</button><button class="secondary" onclick="move(-1)">السابق</button><button class="secondary" onclick="move(1)">التالي</button></div>
+<div id="readingMsg" class="hint"></div>
+</div>
+</section>
+<section class="page" id="history">
+<h2>القراءات المسجلة</h2><div id="historyTable"></div>
+</section>
+<section class="page" id="admin">
+<h2>لوحة الأدمن التجريبية</h2>
+<div class="panel">
+<p>إضافة مشترك أو قارئ، وتحديد القارئ المسؤول عن المشترك.</p>
+<div class="row"><div class="field"><label>اسم القارئ</label><input id="newReader" placeholder="اسم القارئ"></div><button onclick="addReader()">إضافة قارئ</button></div>
+<div class="row"><div class="field"><label>اسم المشترك</label><input id="newName" placeholder="اسم المشترك"></div><div class="field"><label>رقم الاشتراك</label><input id="newNo" placeholder="رقم الاشتراك"></div><div class="field"><label>المسار</label><input id="newRoute" placeholder="رقم المسار"></div></div>
+<button onclick="addCustomer()">إضافة مشترك</button>
+<label>توزيع المشتركين</label><div class="row"><div class="field"><select id="assignPerson"></select></div><div class="field"><select id="assignReader"></select></div><button onclick="assignCustomer()">إسناد للقارئ</button></div>
+<div id="adminTable"></div>
+</div>
+<div class="notice">تنبيه أمان: كلمة مرور الأدمن في هذه النسخة التجريبية موجودة داخل كود الموقع العام، لذلك لا تستخدمها لحماية بيانات حقيقية. يلزم تسجيل دخول آمن وخادم مركزي للنسخة الفعلية.</div>
+</section>
+<section class="page" id="backup">
+<h2>التقارير والنسخ الاحتياطي</h2>
+<div class="panel"><div class="actions"><button onclick="exportCSV()">تصدير Excel (CSV)</button><button class="secondary" onclick="backupJSON()">نسخة احتياطية JSON</button><label class="secondary" style="padding:12px;border-radius:10px;cursor:pointer">استعادة نسخة JSON<input type="file" accept=".json,application/json" hidden onchange="restoreJSON(event)"></label></div></div>
+</section>
+</main>
+</div>
 <script>
-const people=[
-[1,'101','50010001','أحمد محمود علي'],[2,'101','50010002','منى إبراهيم حسن'],[3,'101','50010003','محمد السيد عبد الله'],[4,'101','50010004','سعاد مصطفى أحمد'],[5,'101','50010005','خالد جمال الدين'],
-[6,'102','50020001','هبة محمد سالم'],[7,'102','50020002','طارق فتحي محمود'],[8,'102','50020003','نهى عادل إبراهيم'],[9,'102','50020004','إبراهيم حسن يوسف'],[10,'102','50020005','رانيا أحمد علي'],
-[11,'205','50030001','مصطفى عبد الرحمن'],[12,'205','50030002','داليا سمير حسن'],[13,'205','50030003','عمرو نبيل محمود'],[14,'205','50030004','إيمان سعد محمد'],[15,'205','50030005','وليد فؤاد علي']];
-let idx=0, readings=JSON.parse(localStorage.getItem('qare_readings_v3')||'{}'), photoData='';
-const defaultAdminPeople=Array.from({length:20},(_,i)=>({id:i+1,city:'قطور',village:i<10?'دماط':'بلتاج',sub:'70010'+String(i+1).padStart(3,'0'),name:['أحمد محمود علي','منى إبراهيم حسن','محمد السيد عبد الله','سعاد مصطفى أحمد','خالد جمال الدين','هبة محمد سالم','طارق فتحي محمود','نهى عادل إبراهيم','إبراهيم حسن يوسف','رانيا أحمد علي'][i%10],reader:''}));
-let adminPeople=JSON.parse(localStorage.getItem('qare_admin_people_v3')||'null')||defaultAdminPeople;
-let adminVillages=JSON.parse(localStorage.getItem('qare_admin_villages_v3')||'null')||{'قطور':['دماط','بلتاج','الشين','نباص'],'بسيون':[],'زفتى':[],'السنطة':[],'كفر الزيات':[]};
-let adminReaders=JSON.parse(localStorage.getItem('qare_admin_readers_v3')||'null')||['إسلام الشركاسي','أحمد','قارئ ثالث','قارئ رابع'];
-const saveAdmin=()=>{localStorage.setItem('qare_admin_people_v3',JSON.stringify(adminPeople));localStorage.setItem('qare_admin_villages_v3',JSON.stringify(adminVillages));localStorage.setItem('qare_admin_readers_v3',JSON.stringify(adminReaders));};
-const adminCity=()=> $('adminCity').value;
-const adminVillage=()=> $('adminVillage').value;
-function go(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===id));if(id==='routes')renderList();if(id==='history')renderHistory();if(id==='admin'){fillAdminSelectors();renderAdmin();}}
-function adminEntry(){let pass=prompt('أدخل كلمة مرور Administrator');if(pass==='2128')go('admin');else if(pass!==null)alert('كلمة المرور غير صحيحة');}
-function fillAdminSelectors(){let c=$('adminCity'),old=c.value||'قطور';c.innerHTML=['قطور','بسيون','زفتى','السنطة','كفر الزيات'].map(x=>`<option>${x}</option>`).join('');c.value=old;fillVillages();let r=$('adminReader'),oldR=r.value||adminReaders[0];r.innerHTML=adminReaders.map(x=>`<option>${x}</option>`).join('');if(adminReaders.includes(oldR))r.value=oldR;}
-function fillVillages(){let c=adminCity(),v=$('adminVillage'),arr=adminVillages[c]||[];if(!arr.length)arr=['لم تُضف قرى بعد'];let old=v.value;v.innerHTML=arr.map(x=>`<option>${x}</option>`).join('');if(arr.includes(old))v.value=old;}
-function addVillage(){let name=prompt('اكتب اسم القرية الجديدة في '+adminCity());if(!name||!name.trim())return;name=name.trim();adminVillages[adminCity()] ||= [];if(!adminVillages[adminCity()].includes(name))adminVillages[adminCity()].push(name);fillVillages();$('adminVillage').value=name;saveAdmin();renderAdmin();}
-function addReader(){let name=prompt('اكتب اسم القارئ الجديد');if(!name||!name.trim())return;name=name.trim();if(!adminReaders.includes(name))adminReaders.push(name);let r=$('adminReader');r.innerHTML=adminReaders.map(x=>`<option>${x}</option>`).join('');r.value=name;saveAdmin();renderAdmin();}
-function currentAdminList(){let city=adminCity(),village=adminVillage(),q=($('adminSearch')?.value||'').trim().toLowerCase();return adminPeople.filter(p=>p.city===city&&p.village===village&&(`${p.sub} ${p.name}`).toLowerCase().includes(q));}
-function renderAdmin(){if(!$('adminRows'))return;let list=currentAdminList(),reader=$('adminReader').value;$('adminRows').innerHTML=list.map(p=>`<tr><td><input style="width:auto" type="checkbox" class="adminCheck" value="${p.id}" onchange="updateAdminCounts()"></td><td>${p.sub}</td><td>${p.name}</td><td>${p.reader||'غير مسند'}</td></tr>`).join('')||'<tr><td colspan="4">لا توجد عينات في هذه القرية. أضف بيانات تجريبية أو استورد مسطرة لاحقًا.</td></tr>';$('adminAssigned').textContent=adminPeople.filter(p=>p.city===adminCity()&&p.village===adminVillage()&&p.reader===reader).length;$('adminSelected').textContent='0';}
-function selectedAdmin(){return [...document.querySelectorAll('.adminCheck:checked')].map(x=>Number(x.value));}
-function updateAdminCounts(){if($('adminSelected'))$('adminSelected').textContent=selectedAdmin().length;}
-function toggleAllAdmin(v){document.querySelectorAll('.adminCheck').forEach(x=>x.checked=v);updateAdminCounts();}
-function assignSelected(){let ids=selectedAdmin(),reader=$('adminReader').value;if(!ids.length){alert('حدد مشتركًا واحدًا على الأقل');return;}adminPeople.forEach(p=>{if(ids.includes(p.id))p.reader=reader;});saveAdmin();renderAdmin();alert('تم الإسناد التجريبي إلى '+reader);}
-function unassignSelected(){let ids=selectedAdmin();if(!ids.length){alert('حدد المشتركين أولاً');return;}adminPeople.forEach(p=>{if(ids.includes(p.id))p.reader='';});saveAdmin();renderAdmin();alert('تم سحب الإسناد التجريبي');}
-function clearReaderFilter(){if($('adminSearch'))$('adminSearch').value='';renderAdmin();}
-$('adminCity')?.addEventListener('change',()=>{fillVillages();renderAdmin();});
-$('adminVillage')?.addEventListener('change',renderAdmin);
-$('adminReader')?.addEventListener('change',renderAdmin);
-document.querySelectorAll('nav button[data-page]').forEach(b=>b.onclick=()=>go(b.dataset.page));
-$('importNav').onclick=()=>$('pdfFile').click();
-$('pdfFile').onchange=()=>{let f=$('pdfFile').files[0];$('pdfStatus').textContent=f?'تم اختيار: '+f.name:'لم يتم استيراد ملف بعد';if(f)alert('تم اختيار الملف '+f.name+'\\nتنبيه: قراءة واستخراج صفوف PDF غير مفعلة في هذه النسخة التجريبية.');};
-function fillRoutes(){let rs=[...new Set(people.map(p=>p[1]))];['homeRoute','routeSelect'].forEach(id=>$(id).innerHTML=rs.map(r=>`<option value="${r}">المسار ${r}</option>`).join(''));$('routeCount').textContent='عدد المسارات الموجودة في البيانات التجريبية: '+rs.length;$('routeSelect').onchange=renderList;$('homeRoute').onchange=()=>{$('routeSelect').value=$('homeRoute').value;};}
-function renderStats(){$('total').textContent=people.length;$('done').textContent=Object.keys(readings).length;$('remain').textContent=people.length-Object.keys(readings).length;}
-function renderList(){let r=$('routeSelect').value||'101',q=$('search').value.trim().toLowerCase(),list=people.filter(p=>p[1]===r&&(`${p[2]} ${p[3]}`).toLowerCase().includes(q));$('listCount').textContent=`المسار ${r} — ${list.length} مشترك`; $('peopleRows').innerHTML=list.map(p=>`<tr onclick="openPerson(${p[0]-1})" class="${readings[p[0]]?'selected':''}"><td>${p[0]}</td><td>${p[2]}</td><td>${p[3]}</td><td><span class="badge ${readings[p[0]]?'':'pending'}">${readings[p[0]]?'تمت القراءة':'لم يقرأ'}</span></td></tr>`).join('');}
-function openPerson(i){idx=i;loadPerson();go('reading');}
-function loadPerson(){let p=people[idx];$('rSerial').textContent=p[0];$('rRoute').textContent=p[1];$('rSub').textContent=p[2];$('rName').textContent=p[3];$('previous').value=readings[p[0]]?.current||1256;$('current').value=readings[p[0]]?.current||'';$('consumption').value='';photoData=readings[p[0]]?.photo||'';$('photoBox').innerHTML=photoData?`<img src="${photoData}">`:'📷 لم يتم التقاط صورة';}
-$('current').oninput=()=>{$('consumption').value=$('current').value?Math.max(0,Number($('current').value)-Number($('previous').value)):'';};
-function saveReading(){let p=people[idx],v=Number($('current').value);if(!v){alert('اكتب القراءة الحالية أولاً');return;}if(v<Number($('previous').value)){if(!confirm('القراءة الحالية أقل من السابقة. هل تريد الحفظ؟'))return;}readings[p[0]]={current:v,consumption:v-Number($('previous').value),photo:photoData};localStorage.setItem('qare_readings_v3',JSON.stringify(readings));renderStats();alert('تم حفظ القراءة التجريبية');}
-function saveAndNext(){saveReading();if(readings[people[idx][0]]){let next=people.findIndex((p,i)=>i>idx&&!readings[p[0]]);if(next<0)next=people.findIndex(p=>!readings[p[0]]);if(next>=0){idx=next;loadPerson();}}}
-function move(d){idx=Math.max(0,Math.min(people.length-1,idx+d));loadPerson();}
-function startNext(){let i=people.findIndex(p=>p[1]===$('homeRoute').value&&!readings[p[0]]);if(i<0)i=people.findIndex(p=>!readings[p[0]]);if(i>=0)openPerson(i);else alert('تم تسجيل كل القراءات التجريبية');}
-function imageChosen(e){let f=e.target.files[0];if(!f)return;let rd=new FileReader();rd.onload=()=>{photoData=rd.result;$('photoBox').innerHTML=`<img src="${photoData}">`;};rd.readAsDataURL(f);}
-$('cameraInput').onchange=imageChosen;$('galleryInput').onchange=imageChosen;
-function renderHistory(){$('historyRows').innerHTML=people.filter(p=>readings[p[0]]).map(p=>`<tr><td>${p[0]}</td><td>${p[2]}</td><td>${p[3]}</td><td>${readings[p[0]].current}</td><td>${readings[p[0]].consumption}</td></tr>`).join('')||'<tr><td colspan="5">لا توجد قراءات مسجلة بعد</td></tr>';}
-function download(name,content,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u);}
-function exportCSV(){let rows=[['المسلسل','المسار','رقم الاشتراك','اسم المشترك','القراءة الحالية','الاستهلاك'],...people.filter(p=>readings[p[0]]).map(p=>[p[0],p[1],p[2],p[3],readings[p[0]].current,readings[p[0]].consumption])];download('readings.csv','\\ufeff'+rows.map(r=>r.join(',')).join('\\n'),'text/csv;charset=utf-8');}
-function backupJSON(){download('meter-backup.json',JSON.stringify({people,readings,adminPeople},null,2),'application/json');}
-fillRoutes();fillAdminSelectors();renderStats();renderList();loadPerson();
-</script></body></html>
+const ADMIN_PASSWORD='2128';
+const seed=[
+ [1,'101','50010001','أحمد محمود علي', 'إسلام الشركاسي'],
+ [2,'101','50010002','محمد سالم', 'إسلام الشركاسي'],
+ [3,'101','50010003','منى عبد الله', ''],
+ [4,'102','50020001','هبة محمد سالم', ''],
+ [5,'102','50020002','مصطفى عبد الرحمن', '']
+];
+let people=JSON.parse(localStorage.getItem('qare_people')||'null')||seed.map(x=>({id:x[0],route:x[1],no:x[2],name:x[3],reader:x[4],previous:0,current:null,photo:''}));
+let readers=JSON.parse(localStorage.getItem('qare_readers')||'null')||['إسلام الشركاسي'];
+let history=JSON.parse(localStorage.getItem('qare_history')||'[]');
+let idx=0;
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem('qare_people',JSON.stringify(people));localStorage.setItem('qare_readers',JSON.stringify(readers));localStorage.setItem('qare_history',JSON.stringify(history));}
+function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(id==='customers')renderCustomers();if(id==='history')renderHistory();if(id==='admin')renderAdmin();if(id==='reading')fillPeople();}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.page));
+function adminEntry(){let p=prompt('أدخل كلمة مرور الأدمن');if(p===ADMIN_PASSWORD)go('admin');else if(p!==null)alert('كلمة المرور غير صحيحة');}
+function routes(){let a=[...new Set(people.map(p=>p.route))];$('routeSelect').innerHTML=a.map(x=>`<option>${esc(x)}</option>`).join('');$('customerRoute').innerHTML='<option value="">كل المسارات</option>'+a.map(x=>`<option>${esc(x)}</option>`).join('');}
+function stats(){$('total').textContent=people.length;$('done').textContent=people.filter(p=>p.current!==null).length;$('remaining').textContent=people.filter(p=>p.current===null).length;}
+function showRoute(){go('customers');$('customerRoute').value=$('routeSelect').value;renderCustomers();}
+function renderCustomers(){let q=$('search').value.trim().toLowerCase(),r=$('customerRoute').value;let a=people.filter(p=>(!r||p.route===r)&&(!q||p.name.toLowerCase().includes(q)||p.no.includes(q)));$('customerTable').innerHTML=table(a);}
+function table(a){return '<div style="overflow-x:auto"><table><thead><tr><th>مسلسل</th><th>المسار</th><th>رقم الاشتراك</th><th>اسم المشترك</th><th>القارئ</th><th>الحالة</th></tr></thead><tbody>'+a.map(p=>`<tr><td>${p.id}</td><td>${esc(p.route)}</td><td>${esc(p.no)}</td><td>${esc(p.name)}</td><td>${esc(p.reader||'غير مسند')}</td><td>${p.current===null?'لم يقرأ':'تمت القراءة'}</td></tr>`).join('')+'</tbody></table></div>';}
+function fillPeople(){ $('personSelect').innerHTML=people.map((p,i)=>`<option value="${i}">${esc(p.name)} — ${esc(p.no)}</option>`).join('');if(people.length){idx=Math.min(idx,people.length-1);$('personSelect').value=idx;loadPerson();}}
+function loadPerson(){idx=Number($('personSelect').value)||0;let p=people[idx];if(!p)return;$('subNo').value=p.no;$('previous').value=p.previous;$('route').value=p.route;$('current').value=p.current??'';$('preview').hidden=!p.photo;if(p.photo)$('preview').src=p.photo;}
+function move(d){if(!people.length)return;idx=Math.max(0,Math.min(people.length-1,idx+d));$('personSelect').value=idx;loadPerson();}
+function saveReading(){let p=people[idx],v=Number($('current').value);if(!p||$('current').value===''||!Number.isFinite(v)||v<0){alert('اكتب قراءة صحيحة');return false;}if(v<p.previous){if(!confirm('القراءة الحالية أقل من السابقة. هل تريد الحفظ؟'))return false;}p.current=v;history.unshift({date:new Date().toLocaleString('ar-EG'),name:p.name,no:p.no,route:p.route,previous:p.previous,current:v,consumption:v-p.previous});save();stats();$('readingMsg').textContent='تم حفظ القراءة بنجاح';return true;}
+function saveAndNext(){if(saveReading()){let n=people.findIndex((p,i)=>i>idx&&p.current===null);if(n<0)n=people.findIndex(p=>p.current===null);if(n>=0){idx=n;$('personSelect').value=idx;loadPerson();}else alert('تمت قراءة جميع المشتركين');}}
+function imageChosen(e){let f=e.target.files[0];if(!f)return;let rd=new FileReader();rd.onload=()=>{people[idx].photo=rd.result;$('preview').src=rd.result;$('preview').hidden=false;save();};rd.readAsDataURL(f);}
+function renderHistory(){$('historyTable').innerHTML=history.length?'<div style="overflow-x:auto"><table><tr><th>التاريخ</th><th>المشترك</th><th>رقم الاشتراك</th><th>السابقة</th><th>الحالية</th><th>الاستهلاك</th></tr>'+history.map(h=>`<tr><td>${esc(h.date)}</td><td>${esc(h.name)}</td><td>${esc(h.no)}</td><td>${h.previous}</td><td>${h.current}</td><td>${h.consumption}</td></tr>`).join('')+'</table></div>':'لا توجد قراءات مسجلة بعد';}
+function addReader(){let n=$('newReader').value.trim();if(!n)return alert('اكتب اسم القارئ');if(!readers.includes(n))readers.push(n);$('newReader').value='';save();renderAdmin();}
+function addCustomer(){let name=$('newName').value.trim(),no=$('newNo').value.trim(),route=$('newRoute').value.trim();if(!name||!no||!route)return alert('أكمل بيانات المشترك');if(people.some(p=>p.no===no))return alert('رقم الاشتراك موجود بالفعل');people.push({id:people.length+1,route,no,name,reader:'',previous:0,current:null,photo:''});$('newName').value=$('newNo').value=$('newRoute').value='';save();routes();stats();renderAdmin();}
+function renderAdmin(){ $('assignPerson').innerHTML=people.map((p,i)=>`<option value="${i}">${esc(p.name)} — ${esc(p.no)}</option>`).join('');$('assignReader').innerHTML=readers.map(r=>`<option>${esc(r)}</option>`).join('');$('adminTable').innerHTML=table(people);}
+function assignCustomer(){let p=people[Number($('assignPerson').value)],r=$('assignReader').value;if(!p||!r)return;p.reader=r;save();renderAdmin();alert('تم إسناد المشترك');}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function exportCSV(){let rows=[['المسلسل','المسار','رقم الاشتراك','اسم المشترك','القارئ','القراءة السابقة','القراءة الحالية'],...people.map(p=>[p.id,p.route,p.no,p.name,p.reader,p.previous,p.current??''])];let csv='\ufeff'+rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(',')).join('\n');download('meter-readings.csv',csv,'text/csv;charset=utf-8');}
+function backupJSON(){download('meter-backup.json',JSON.stringify({people,readers,history},null,2),'application/json');}
+function restoreJSON(e){let f=e.target.files[0];if(!f)return;let rd=new FileReader();rd.onload=()=>{try{let d=JSON.parse(rd.result);if(!Array.isArray(d.people))throw 0;people=d.people;readers=d.readers||[];history=d.history||[];save();routes();stats();renderAdmin();alert('تمت الاستعادة');}catch(_){alert('ملف النسخة غير صالح');}};rd.readAsText(f);}
+function download(n,c,t){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([c],{type:t}));a.href=u;a.download=n;a.click();URL.revokeObjectURL(u);}
+routes();stats();fillPeople();
+</script>
+</body></html>
