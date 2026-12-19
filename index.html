@@ -187,12 +187,37 @@ function restoreJSON(e){let f=e.target.files[0];if(!f)return;let rd=new FileRead
 function download(n,c,t){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([c],{type:t}));a.href=u;a.download=n;a.click();URL.revokeObjectURL(u);}
 
 function clearPdfImport(){$('pdfStatus').textContent='تم مسح النتائج.';$('pdfPreview').innerHTML='';$('pdfFile').value='';}
+function parseMeterPageItems(items,pageWidth){
+ // The sample register is laid out right-to-left: serial, route, subscription, name.
+ const valid=items.filter(i=>String(i.str||'').trim() && i.transform && Number.isFinite(i.transform[4]) && Number.isFinite(i.transform[5]));
+ const sorted=valid.map(i=>({str:String(i.str).trim(),x:i.transform[4]+(i.width||0)/2,y:i.transform[5]})).sort((a,b)=>b.y-a.y);
+ const groups=[];
+ for(const item of sorted){
+  let g=groups.find(x=>Math.abs(x.y-item.y)<=5);
+  if(!g){g={y:item.y,items:[]};groups.push(g);} g.items.push(item);
+ }
+ const out=[];
+ for(const g of groups){
+  let serial='',route='',no=''; const nameParts=[];
+  for(const it of g.items){
+   const digits=it.str.replace(/[\u200e\u200f\u202a-\u202e]/g,'').trim();
+   if(it.x>pageWidth*.72 && /^\d{1,5}$/.test(digits)) serial=digits;
+   else if(it.x>pageWidth*.53 && it.x<=pageWidth*.72 && /^\d{1,5}$/.test(digits)) route=digits;
+   else if(it.x>pageWidth*.32 && it.x<=pageWidth*.53 && /^\d{5,}$/.test(digits)) no=digits;
+   else if(it.x<=pageWidth*.32 && !/^\d+$/.test(digits)) nameParts.push(it);
+  }
+  if(serial && route && no && nameParts.length){
+   const name=nameParts.sort((a,b)=>b.x-a.x).map(x=>x.str).join(' ').replace(/\s+/g,' ').trim();
+   if(name)out.push({serial:Number(serial),route,no,name});
+  }
+ }
+ return out.sort((a,b)=>a.serial-b.serial);
+}
 function parseMeterLines(text){
  const out=[]; const lines=text.split(/\r?\n/).map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean);
  for(const line of lines){
-  // Heuristic: serial, route, subscription number, then subscriber name.
   const m=line.match(/^(\d{1,5})\s+(\d{1,5})\s+(\d{5,})\s+(.+)$/);
-  if(m) out.push({serial:Number(m[1]),route:m[2],no:m[3],name:m[4]});
+  if(m)out.push({serial:Number(m[1]),route:m[2],no:m[3],name:m[4]});
  }
  return out;
 }
@@ -203,35 +228,32 @@ async function extractPdf(){
  try{
   const data=new Uint8Array(await f.arrayBuffer());
   const pdf=await pdfjsLib.getDocument({data}).promise;
-  let allText='',needsOCR=false;
+  let rows=[],allText='',needsOCR=false;
   for(let n=1;n<=pdf.numPages;n++){
    $('pdfStatus').textContent=`قراءة الصفحة ${n} من ${pdf.numPages}...`;
    const pg=await pdf.getPage(n),content=await pg.getTextContent();
    const txt=content.items.map(i=>i.str).join(' ').trim();
-   if(txt.length>25){allText+='\n'+txt;}else needsOCR=true;
+   allText+='\n'+txt;
+   if(txt.length>25)rows.push(...parseMeterPageItems(content.items,pg.view[2]-pg.view[0]));else needsOCR=true;
   }
-  if(needsOCR){
+  // OCR is retained as a fallback for scanned pages; the text-layer coordinate parser is preferred.
+  if(needsOCR && !rows.length){
    if(!window.Tesseract)throw new Error('مكتبة التعرف الضوئي لم تُحمّل. تحقق من الإنترنت.');
    const worker=await Tesseract.createWorker('ara+eng');
-   for(let n=1;n<=pdf.numPages;n++){
+   try{for(let n=1;n<=pdf.numPages;n++){
     $('pdfStatus').textContent=`التعرف على الكتابة في الصفحة ${n} من ${pdf.numPages}...`;
-    const pg=await pdf.getPage(n),vp=pg.getViewport({scale:1.8});
-    const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
-    canvas.width=vp.width;canvas.height=vp.height;
+    const pg=await pdf.getPage(n),vp=pg.getViewport({scale:2});
+    const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');canvas.width=vp.width;canvas.height=vp.height;
     await pg.render({canvasContext:ctx,viewport:vp}).promise;
-    const result=await worker.recognize(canvas);
-    allText+='\n'+result.data.text;
-   }
-   await worker.terminate();
+    const result=await worker.recognize(canvas);allText+='\n'+result.data.text;
+   }}finally{await worker.terminate();}
+   rows=parseMeterLines(allText);
   }
-  const rows=parseMeterLines(allText);
+  // Remove duplicate rows caused by overlapping text fragments/pages.
+  const seen=new Set();rows=rows.filter(r=>{const k=String(r.no);if(seen.has(k))return false;seen.add(k);return true;});
   window.pdfImportRows=rows;
-  if(!rows.length){
-   $('pdfStatus').textContent='تمت قراءة الملف، لكن لم أتعرف تلقائيًا على صفوف بالترتيب المتوقع. راجع النص المستخرج أدناه؛ قد تختلف أعمدة المسطرة.';
-   $('pdfPreview').innerHTML='<textarea rows="12" style="width:100%">'+esc(allText.slice(0,12000))+'</textarea>';
-   return;
-  }
-  $('pdfStatus').textContent=`تم استخراج ${rows.length} مشترك. راجع النتائج قبل الحفظ.`;
+  if(!rows.length){$('pdfStatus').textContent='تمت قراءة الملف، لكن لم أتعرف على الصفوف تلقائيًا. راجع النص المستخرج أدناه.';$('pdfPreview').innerHTML='<textarea rows="12" style="width:100%">'+esc(allText.slice(0,12000))+'</textarea>';return;}
+  $('pdfStatus').textContent=`تم استخراج ${rows.length} مشترك. راجع ترتيب الأعمدة والبيانات قبل الحفظ.`;
   $('pdfPreview').innerHTML='<div style="overflow-x:auto"><table><thead><tr><th>مسلسل</th><th>مسار</th><th>رقم اشتراك</th><th>اسم المشترك</th></tr></thead><tbody>'+rows.map((r,i)=>`<tr><td><input data-pdf="${i}" data-k="serial" value="${r.serial}"></td><td><input data-pdf="${i}" data-k="route" value="${esc(r.route)}"></td><td><input data-pdf="${i}" data-k="no" value="${esc(r.no)}"></td><td><input data-pdf="${i}" data-k="name" value="${esc(r.name)}"></td></tr>`).join('')+'</tbody></table></div><div class="actions"><button class="green" onclick="savePdfImport()">اعتماد وحفظ المشتركين</button></div>';
  }catch(err){$('pdfStatus').textContent='حصلت مشكلة أثناء قراءة الملف: '+err.message;}
 }
