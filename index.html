@@ -3,319 +3,164 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>برنامج قراءة العدادات</title>
+<meta name="theme-color" content="#075b9b">
+<title>برنامج قراءة العدادات - الغربية</title>
 <style>
-:root{--navy:#082b50;--blue:#0876c9;--pale:#edf4fa;--line:#c9d6e2;--green:#159447;--orange:#e58a22}
-*{box-sizing:border-box;min-width:0}
-html,body{width:100%;max-width:100%;margin:0;overflow-x:hidden;font-family:Tahoma,Arial,sans-serif;background:var(--pale);color:#173b55}
-header{background:linear-gradient(110deg,#061f3d,#0a477b);color:#fff;padding:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.brand{font-size:21px;font-weight:bold}.sub{font-size:12px;opacity:.85;margin-top:5px}
-button,input,select{font:inherit}
-button{cursor:pointer;border:0;border-radius:10px;padding:12px 14px;background:#0876c9;color:white;font-weight:bold;max-width:100%}
-button.secondary{background:#e5edf4;color:#173b55;border:1px solid #bdcbd8}
-button.green{background:#168b48;color:white}
-button.danger{background:#a83232;color:white}
-.app{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:calc(100vh - 68px);width:100%;max-width:100%}
-aside{background:#082b50;padding:12px;color:white}
-nav button{display:block;width:100%;text-align:right;margin:7px 0;padding:13px 12px;border:1px solid #315575;background:transparent}
-nav button.active,nav button:hover{background:#0876c9;border-color:#48a8ed}
-main{padding:16px;width:100%;max-width:1250px;margin:auto}
-.page{display:none}.page.active{display:block}
-h2{margin:4px 0 14px;color:#0a365f;font-size:21px}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
-.stat,.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 2px 8px #173b5510}
-.stat{text-align:center;font-weight:bold}.stat b{display:block;font-size:26px;margin-top:5px;color:#0b477b}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-label{font-weight:bold;font-size:14px;display:block;margin:10px 0 6px}
-input,select{width:100%;padding:11px;border:1px solid #bdcbd8;border-radius:9px;background:white;color:#173b55}
-.field{flex:1 1 180px}
-table{width:100%;max-width:100%;border-collapse:collapse;background:white;margin-top:10px}
-th,td{border:1px solid #d3dce6;padding:9px;text-align:right;overflow-wrap:anywhere}
-th{background:#102f52;color:white}
-tr.selected{background:#e1f1ff}
-.hint{font-size:12px;color:#6b7f90;margin:8px 0}
-.notice{padding:12px;border:1px solid #f0d69c;border-radius:10px;background:#fff8e8;margin-top:14px}
-.photo{max-width:100%;max-height:220px;object-fit:contain;display:block;margin-top:10px}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.admin-tabs button{flex:1 1 120px}.admin-pane[hidden]{display:none}
-@media(max-width:700px){
- .app{display:block;min-height:0}
- aside{padding:8px}
- nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
- nav button{margin:0;padding:10px 6px;font-size:13px;text-align:center}
- main{padding:12px}
- .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
- .stat,.panel{padding:11px}
- header{padding:13px}
- .brand{font-size:18px}
- table{font-size:12px}
- th,td{padding:7px 5px}
-}
-@media(max-width:390px){.grid{grid-template-columns:1fr 1fr}.row>*{flex:1 1 100%}}
+:root{--navy:#075b9b;--blue:#168bd0;--blue2:#e5f5ff;--gold:#d9ad42;--green:#15945b;--red:#d34a4a;--purple:#7650a8;--orange:#e99a27;--ink:#17364b;--line:#c9dfed}
+*{box-sizing:border-box}body{margin:0;background:#e8eef3;font-family:Tahoma,Arial,sans-serif;color:var(--ink)}
+.app{max-width:480px;min-height:100dvh;margin:auto;background:#f7fbfe;box-shadow:0 0 28px #092b4622;position:relative;padding-bottom:76px}
+header{color:white;background:linear-gradient(180deg,#07539a,#1598d5);padding:13px 15px 0;position:relative;overflow:hidden}
+header:after{content:"";display:block;height:20px;margin:8px -20px 0;background:linear-gradient(170deg,transparent 30%,#bdeaff 32%,#f2fbff 75%);border-radius:50% 50% 0 0}
+.brand{display:flex;align-items:center;gap:11px;position:relative;z-index:1}
+.logo{width:57px;height:57px;border:2px solid #d9f4ff;border-radius:50%;background:radial-gradient(circle at 50% 35%,#8ce0ff,#0872b4 60%,#064a83);display:grid;place-items:center;font-size:26px;font-weight:bold;box-shadow:0 2px 10px #001c3b66}
+.brand h1{font-size:17px;line-height:1.5;margin:0}.brand small{display:block;color:#e4f5ff;font-size:11px;margin-top:2px}
+.header-actions{margin-right:auto;font-size:21px}
+.tabs{display:flex;background:#e9f5fc;border-bottom:1px solid #c7dce9}
+.tab{flex:1;text-align:center;padding:12px 4px;color:#476a82;font-size:13px;font-weight:bold;border-bottom:3px solid transparent}
+.tab.active{color:var(--navy);background:#fff;border-color:var(--gold)}
+main{padding:11px}
+.screen{display:none}.screen.active{display:block}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.stat{border-radius:11px;color:#fff;text-align:center;padding:9px 3px;box-shadow:0 2px 4px #1233}
+.stat b{font-size:18px;display:block}.stat span{font-size:10px;display:block;margin-top:3px}
+.s1{background:#12864d}.s2{background:#1478bd}.s3{background:#e78b13}.s4{background:#c93c3c}
+.searchbar{display:flex;gap:6px;margin:9px 0}
+.searchbar input{flex:1;min-width:0;border:1px solid #9dbdd2;border-radius:10px;padding:11px;font:13px Tahoma;background:white}
+.filter{border:0;border-radius:10px;background:#d9edf9;color:#075b91;padding:0 13px;font-size:18px}
+.card{background:#fff;border:1px solid #d3e1ea;border-radius:13px;padding:10px;margin-bottom:10px;box-shadow:0 2px 6px #173e570a}
+.cardtitle{font-weight:bold;color:#075b91;font-size:14px;margin-bottom:9px}
+.tablewrap{overflow-x:auto;border:1px solid #c9d9e4;border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:440px;font-size:11px}
+th{background:#075b9b;color:#fff;padding:10px 5px;white-space:nowrap}
+td{padding:8px 4px;border-top:1px solid #dce6ed;text-align:center;white-space:nowrap}
+td.name{text-align:right;font-weight:bold;max-width:100px;overflow:hidden;text-overflow:ellipsis}
+.reading{width:62px;border:1px solid #b7c9d5;border-radius:7px;padding:7px 2px;text-align:center;font:12px Tahoma}
+.cam{border:0;border-radius:8px;background:#e5f3fc;color:#0876b9;font-size:18px;padding:5px 9px}
+.save{border:0;border-radius:7px;background:#16864f;color:white;padding:8px 9px;font-weight:bold;font-size:11px}
+.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.action{border:0;border-radius:11px;color:white;padding:12px 3px 10px;font-weight:bold;font-size:11px;min-height:74px}
+.action b{display:block;font-size:23px;margin-bottom:6px}.a-purple{background:var(--purple)}.a-green{background:var(--green)}.a-orange{background:var(--orange)}.a-blue{background:var(--blue)}
+select,input,button{font-family:inherit}
+.row{display:flex;gap:8px;margin:8px 0}.row>*{flex:1;min-width:0}
+select,.textinput{width:100%;border:1px solid #c4d7e3;border-radius:9px;background:white;padding:10px;font-size:12px}
+.detailtop{background:linear-gradient(180deg,#e9f6ff,#fff);border:1px solid #a9cce3;border-radius:12px;padding:12px;margin-bottom:10px}
+.detailline{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed #c9dce8;font-size:13px}.detailline:last-child{border:0}
+.readbox{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.readpanel{background:#e6f4fd;border:1px solid #b7d5e8;border-radius:12px;padding:12px;text-align:center}
+.readpanel label{font-weight:bold;font-size:12px;color:#075b91}.readpanel strong{display:block;font-size:21px;margin-top:9px}
+.photoarea{background:#e8f1f6;border:1px solid #bfd2df;border-radius:12px;min-height:190px;display:grid;place-items:center;overflow:hidden;margin-bottom:9px}
+.photoarea img{display:block;width:100%;max-height:340px;object-fit:contain;background:#dbe7ee}
+.placeholder{color:#658195;text-align:center;padding:25px;font-size:13px}.photo-buttons{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.smallbtn{border:0;border-radius:9px;padding:11px 3px;color:white;font-weight:bold;font-size:11px}.red{background:#c93b3b}.purple{background:#7435a6}.blue{background:#0878bd}.green{background:#14864f}
+.gallerygrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.thumb{border:1px solid #cbdce7;border-radius:10px;overflow:hidden;background:#fff}
+.thumb img{width:100%;height:130px;object-fit:cover;display:block;background:#e4edf3}
+.thumb div{padding:8px;font-size:11px;line-height:1.7}
+.thumb button{width:100%;border:0;background:#e7f3fb;color:#075b91;padding:8px;font-weight:bold}
+.bottomnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(480px,100%);display:flex;background:#fff;border-top:1px solid #cbdce7;padding:7px 4px calc(7px + env(safe-area-inset-bottom));z-index:5}
+.navitem{flex:1;text-align:center;color:#526b7d;font-size:10px;font-weight:bold;padding:4px 1px}
+.navitem strong{display:block;font-size:20px;margin-bottom:3px}.navitem.active{color:#075b9b}
+.hint{font-size:10px;color:#718797;line-height:1.7;margin-top:8px}
+.notice{font-size:11px;color:#0c6b43;min-height:18px;margin-top:8px}
+.hidden{display:none!important}
+@media(min-width:500px){body{padding:15px 0}.app{border-radius:22px;overflow:hidden;min-height:calc(100dvh - 30px)}.bottomnav{bottom:15px;border-radius:0 0 22px 22px}}
 </style>
 </head>
 <body>
-<header>
- <div><div class="brand">💧 برنامج قراءة العدادات</div><div class="sub">نسخة تجريبية — إدارة المشتركين وتسجيل القراءات</div></div>
- <div id="readerName">القارئ: إسلام الشركاسي</div>
- <button class="secondary" onclick="adminEntry()">⚙️ الأدمن</button>
-</header>
 <div class="app">
-<aside><nav>
-<button class="active" data-page="home">🏠 الرئيسية</button>
-<button data-page="customers">📁 قائمة المشتركين</button>
-<button data-page="importPdf">📄 استيراد مسطرة PDF</button>
-<button data-page="reading">📷 تسجيل القراءة</button>
-<button data-page="history">📋 القراءات المسجلة</button>
-<button data-page="admin">⚙️ إدارة الأدمن</button>
-<button data-page="backup">📊 التقارير والنسخ الاحتياطي</button>
-</nav></aside>
+<header><div class="brand"><div class="logo" title="شعار شركة مياه الشرب والصرف الصحي بالغربية" style="padding:0;overflow:hidden;background:#fff"><img src="https://ghwsc.com.eg/assets/img/photo/LOGO.png" alt="شعار شركة مياه الغربية" style="width:100%;height:100%;object-fit:contain"></div><div><h1>شركة مياه الشرب والصرف الصحي بالغربية<br>القطاع التجاري</h1><small></small></div><div class="header-actions">☰</div></div></header>
+<div class="tabs"><div class="tab active" id="tabHome" onclick="showScreen('home')">الرئيسية</div><div class="tab" id="tabCustomers" onclick="showScreen('customers')">العملاء</div></div>
 <main>
-<section class="page active" id="home">
-<h2>الرئيسية</h2>
-<div class="grid">
-<div class="stat">إجمالي المشتركين<b id="total">0</b></div>
-<div class="stat">تمت قراءتهم<b id="done">0</b></div>
-<div class="stat">متبقي<b id="remaining">0</b></div>
-</div>
-<div class="panel">
-<h2>ابدأ القراءة</h2>
-<label>اختيار المسار</label><select id="routeSelect"></select>
-<div class="actions"><button onclick="showRoute()">عرض المشتركين</button><button class="green" onclick="go('reading')">ابدأ بأول مشترك غير مقروء</button></div>
-</div>
-<div class="notice">هذه نسخة تجريبية. البيانات محفوظة على نفس المتصفح والجهاز فقط، وليست متزامنة بين أجهزة القراء.</div>
+<section class="screen active" id="home">
+ <div class="stats"><div class="stat s1"><b id="doneCount">0</b><span>مقروء</span></div><div class="stat s2"><b id="allCount">6</b><span>إجمالي</span></div><div class="stat s3"><b id="percent">0%</b><span>الإنجاز</span></div><div class="stat s4"><b id="remainCount">6</b><span>متبقي</span></div></div>
+ <div class="card"><div class="cardtitle">بيانات المنطقة ويوم القراءة</div><div class="row"><select><option>منطقة تجريبية</option></select><select><option>يوم القراءة الأول</option><option>يوم القراءة الثاني</option></select></div><div class="row"><button class="action a-blue" onclick="document.getElementById('importFile').click()">⬆ استيراد كشف</button><button class="action a-green" onclick="backupData()">☁ نسخة احتياطية</button></div><input id="importFile" type="file" accept=".csv,.json" class="hidden" onchange="importData(this)"><div class="hint">يمكنك تجربة استيراد كشف CSV في هذه المعاينة. استيراد Excel وPDF سيتم استكماله في التطبيق النهائي.</div></div>
+ <div class="card"><div class="cardtitle">الأدوات الأساسية</div><div class="actions"><button class="action a-purple" onclick="showScreen('gallery')"><b>▧</b>الصور</button><button class="action a-green" onclick="exportCsv()"><b>▦</b>تصدير CSV</button><button class="action a-orange" onclick="backupData()"><b>⬇</b>نسخ احتياطي</button><button class="action a-blue" onclick="showScreen('customers')"><b>☷</b>كشف العملاء</button></div></div>
 </section>
-
-<section class="page" id="importPdf">
-<h2>استيراد مسطرة PDF</h2>
-<div class="panel">
-<p>يدعم ملفات PDF النصية والملفات المصوّرة. اختر الملف ثم استخرج البيانات وراجعها قبل الحفظ.</p>
-<label>اختيار ملف المسطرة</label>
-<input id="pdfFile" type="file" accept="application/pdf,.pdf">
-<div class="actions">
-<button onclick="extractPdf()">استخراج بيانات المسطرة</button>
-<button class="secondary" onclick="clearPdfImport()">مسح النتائج</button>
-</div>
-<div id="pdfStatus" class="hint">لم يتم اختيار ملف بعد.</div>
-<div id="pdfPreview"></div>
-</div>
-<div class="notice">ملاحظة: دقة التعرف على المساطر المصوّرة تعتمد على وضوح الصورة وجودة المسح الضوئي. راجع الأسماء والأرقام والمسارات قبل الحفظ.</div>
+<section class="screen" id="customers">
+ <div class="stats"><div class="stat s1"><b id="doneCount2">0</b><span>مقروء</span></div><div class="stat s2"><b id="allCount2">6</b><span>إجمالي</span></div><div class="stat s3"><b id="percent2">0%</b><span>الإنجاز</span></div><div class="stat s4"><b id="remainCount2">6</b><span>متبقي</span></div></div>
+ <div class="searchbar"><input id="search" placeholder="بحث بالاسم أو رقم المنشأة..." oninput="renderRows()"><button class="filter">⌕</button></div>
+ <div class="card" style="padding:7px"><div class="tablewrap"><table><thead><tr><th>م</th><th>مسار</th><th>منشأة</th><th>مشترك</th><th>قراءة</th><th>📷</th><th>حفظ</th></tr></thead><tbody id="customerRows"></tbody></table></div><div class="notice" id="message">أدخل القراءة ثم صوّر العداد واحفظ.</div></div>
+ <div class="card"><div class="cardtitle">الصور المحفوظة</div><button class="action a-purple" style="width:100%;min-height:auto" onclick="showScreen('gallery')">▧ مراجعة صور المشتركين</button></div>
 </section>
-
-<section class="page" id="customers">
-<h2>قائمة المشتركين</h2>
-<div class="row"><div class="field"><label>بحث بالاسم أو رقم الاشتراك</label><input id="search" placeholder="اكتب للبحث..." oninput="renderCustomers()"></div><div class="field"><label>المسار</label><select id="customerRoute" onchange="renderCustomers()"></select></div></div>
-<div id="customerTable"></div>
+<section class="screen" id="detail">
+ <div class="cardtitle">تفاصيل المشترك</div>
+ <div class="detailtop" id="detailInfo"></div>
+ <div class="readbox"><div class="readpanel"><label>آخر قراءة</label><strong id="lastReading">—</strong></div><div class="readpanel"><label>القراءة الحالية</label><input id="detailReading" class="textinput" inputmode="decimal" placeholder="أدخل القراءة"></div></div>
+ <div class="photoarea" id="photoArea"><div class="placeholder">📷<br>لا توجد صورة بعد<br>التقط صورة للعداد أو اخترها من المعرض</div></div>
+ <div class="photo-buttons"><button class="smallbtn red" onclick="deletePhoto()">حذف الصورة</button><button class="smallbtn blue" onclick="showGalleryForCurrent()">عرض الصور</button><button class="smallbtn purple" onclick="document.getElementById('detailPhoto').click()">📷 تصوير</button><button class="smallbtn green" onclick="saveDetail()">حفظ القراءة</button></div>
+ <input id="detailPhoto" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleDetailPhoto(this)">
+ <div class="card" style="margin-top:12px">
+  <div class="cardtitle">مخالفات</div>
+  <textarea id="violationDescription" class="textinput" rows="3" style="resize:vertical;line-height:1.7" placeholder="اكتب وصف المخالفة هنا..."></textarea>
+  <div class="photoarea" id="violationPhotoArea" style="min-height:120px;margin-top:9px">
+   <div class="placeholder">📷<br>صورة المخالفة منفصلة عن صورة العداد</div>
+  </div>
+  <div class="row">
+   <button class="smallbtn purple" onclick="document.getElementById('violationPhoto').click()">📷 تصوير المخالفة</button>
+   <button class="smallbtn blue" onclick="document.getElementById('violationPhoto').click()">اختيار صورة</button>
+   <button class="smallbtn red" onclick="deleteViolationPhoto()">حذف صورة المخالفة</button>
+  </div>
+  <input id="violationPhoto" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleViolationPhoto(this)">
+  <button class="smallbtn green" style="width:100%" onclick="saveViolation()">حفظ المخالفة</button>
+  <div class="hint">وصف وصورة المخالفة يُحفظان مع نفس المشترك، بشكل مستقل تمامًا عن صورة العداد.</div>
+ </div>
+ <div class="hint">عند حفظ الصورة، يحتفظ النموذج بالأصل ويجهز نسخة عليها اسم المشترك ورقم المنشأة والمسار والتاريخ. اسم الملف: اسم المشترك_رقم المنشأة.jpg</div>
+ <div class="row"><button class="secondary" onclick="moveDetail(-1)">السابق</button><button class="primary" onclick="moveDetail(1)">التالي</button></div>
+ <div class="notice" id="detailMessage"></div>
 </section>
-<section class="page" id="reading">
-<h2>تسجيل القراءة</h2>
-<div class="panel">
-<label>اختيار المشترك</label><select id="personSelect" onchange="loadPerson()"></select>
-<div class="grid">
-<div><label>رقم الاشتراك</label><input id="subNo" readonly></div>
-<div><label>القراءة السابقة</label><input id="previous" readonly></div>
-<div><label>المسار</label><input id="route" readonly></div>
-</div>
-<label>القراءة الحالية</label><input id="current" type="number" min="0" inputmode="decimal">
-<label>صورة العداد</label><input id="cameraInput" type="file" accept="image/*" capture="environment" onchange="imageChosen(event)">
-<img id="preview" class="photo" hidden>
-<div class="actions"><button class="green" onclick="saveAndNext()">حفظ والانتقال للتالي</button><button class="secondary" onclick="move(-1)">السابق</button><button class="secondary" onclick="move(1)">التالي</button></div>
-<div id="readingMsg" class="hint"></div>
-</div>
+<section class="screen" id="gallery">
+ <div class="cardtitle">معرض صور المشتركين</div>
+ <div class="searchbar"><input id="gallerySearch" placeholder="ابحث باسم المشترك أو المنشأة..." oninput="renderGallery()"></div>
+ <div id="galleryGrid" class="gallerygrid"></div>
+ <div class="hint">اضغط على أي صورة لفتحها بالحجم الكامل ومراجعة الأصل والنسخة المكتوب عليها البيانات.</div>
 </section>
-<section class="page" id="history">
-<h2>القراءات المسجلة</h2><div id="historyTable"></div>
-</section>
-<section class="page" id="admin">
-<h2>لوحة إدارة النظام</h2>
-<div class="actions admin-tabs">
-<button class="secondary" onclick="adminTab('readers')">👥 القراء</button>
-<button class="secondary" onclick="adminTab('distribution')">📌 التوزيع</button>
-<button class="secondary" onclick="adminTab('areas')">🗺️ المناطق</button>
-<button class="secondary" onclick="adminTab('customersAdmin')">📁 المشتركين</button>
-<button class="secondary" onclick="adminTab('reports')">📊 التقارير</button>
-</div>
-<div id="admin-readers" class="admin-pane panel">
-<h2>إدارة القراء</h2><div class="row"><div class="field"><label>اسم القارئ الجديد</label><input id="newReader" placeholder="اسم القارئ"></div><button onclick="addReader()">إضافة قارئ</button></div>
-<div id="readerAdminTable"></div>
-</div>
-<div id="admin-distribution" class="admin-pane panel" hidden>
-<h2>توزيع المشتركين على القراء</h2><div class="grid"><div class="stat">إجمالي المشتركين<b id="adminTotal">0</b></div><div class="stat">غير مسندين<b id="adminUnassigned">0</b></div><div class="stat">عدد القراء<b id="adminReaderCount">0</b></div></div>
-<label>بحث بالاسم أو رقم الاشتراك</label><input id="bulkSearch" placeholder="ابحث عن مشترك" oninput="renderDistribution()">
-<div class="row"><div class="field"><label>المسار المطلوب توزيعه</label><select id="bulkRoute" onchange="clearBulkSelection();renderDistribution()"></select></div><div class="field"><label>القارئ المطلوب</label><select id="bulkReader"></select></div></div>
-<div class="panel" style="margin:10px 0;background:#f4f8fc">
-<strong>تحديد جماعي للمشتركين</strong>
-<p class="hint">اختار مسارًا من القائمة، ثم اضغط تحديد كل المسار. تقدر بعد كده تشيل علامة الاختيار من أي اسم مش عايز تضيفه للتوزيع.</p>
-<div class="actions"><button class="green" onclick="selectWholeRoute()">تحديد كل المسار</button><button class="secondary" onclick="toggleVisibleChecks(true)">تحديد الظاهر بالبحث</button><button class="secondary" onclick="toggleVisibleChecks(false)">إلغاء تحديد الظاهر</button><button class="secondary" onclick="clearBulkSelection()">إلغاء كل التحديد</button></div>
-<div class="row"><div class="field"><label>من مسلسل</label><input id="bulkFrom" type="number" min="1" placeholder="مثلاً 1"></div><div class="field"><label>إلى مسلسل</label><input id="bulkTo" type="number" min="1" placeholder="مثلاً 5000"></div><button class="secondary" onclick="selectSerialRange()">تحديد النطاق</button></div>
-<div id="bulkSelectedCount" class="hint">المحدد: 0 مشترك</div>
-</div>
-<div class="actions"><button class="green" onclick="bulkAssign()">إسناد المحددين للقارئ</button><button class="danger" onclick="bulkUnassign()">سحب إسناد المحددين</button></div>
-<div id="distributionTable"></div>
-</div>
-<div id="admin-areas" class="admin-pane panel" hidden>
-<h2>إدارة المناطق والمسارات</h2><p class="hint">أضف المستوى الإداري المناسب لمكان العمل. البيانات هنا تنظيمية داخل النسخة التجريبية.</p>
-<div class="row"><div class="field"><label>نوع المنطقة</label><select id="areaType"><option>المحافظة</option><option>المركز / المدينة</option><option>الوحدة المحلية / الحي</option><option>القرية</option><option>المسار</option></select></div><div class="field"><label>اسم المنطقة أو رقم المسار</label><input id="areaName" placeholder="اكتب الاسم"></div><button onclick="addArea()">إضافة</button></div><div id="areasTable"></div>
-</div>
-<div id="admin-customersAdmin" class="admin-pane panel" hidden>
-<h2>إدارة بيانات المشتركين</h2><label>بحث بالاسم أو رقم الاشتراك</label><input id="adminCustomerSearch" placeholder="ابحث هنا" oninput="renderAdminCustomers()"><div id="adminCustomerTable"></div>
-</div>
-<div id="admin-reports" class="admin-pane panel" hidden>
-<h2>تقرير أحمال القراء</h2><div id="loadReport"></div><div class="actions"><button onclick="exportCSV()">تصدير بيانات المشتركين CSV</button><button class="secondary" onclick="backupJSON()">نسخة احتياطية JSON</button></div>
-</div>
-<div class="notice">تنبيه أمان: هذه لوحة تجريبية تحفظ البيانات على نفس المتصفح والجهاز فقط. لا تستخدم بيانات مشتركين حقيقية قبل إضافة خادم مركزي ومصادقة وصلاحيات آمنة.</div>
-</section>
-<section class="page" id="backup">
-<h2>التقارير والنسخ الاحتياطي</h2>
-<div class="panel"><div class="actions"><button onclick="exportCSV()">تصدير Excel (CSV)</button><button class="secondary" onclick="backupJSON()">نسخة احتياطية JSON</button><label class="secondary" style="padding:12px;border-radius:10px;cursor:pointer">استعادة نسخة JSON<input type="file" accept=".json,application/json" hidden onchange="restoreJSON(event)"></label></div></div>
+<section class="screen" id="viewer">
+ <div class="cardtitle" id="viewerTitle">مراجعة الصورة</div>
+ <div class="photoarea" style="min-height:250px"><img id="viewerImage" alt="صورة العداد"></div>
+ <div class="row"><button class="secondary" onclick="toggleOriginal()">عرض الأصل / البيانات</button><button class="primary" onclick="showScreen('gallery')">رجوع للصور</button></div>
+ <div class="notice" id="viewerInfo"></div>
 </section>
 </main>
+<nav class="bottomnav"><div class="navitem active" id="navHome" onclick="showScreen('home')"><strong>⌂</strong>الرئيسية</div><div class="navitem" id="navCustomers" onclick="showScreen('customers')"><strong>♟</strong>العملاء</div><div class="navitem" id="navGallery" onclick="showScreen('gallery')"><strong>▧</strong>الصور</div><div class="navitem" onclick="backupData()"><strong>☁</strong>نسخ احتياطي</div></nav>
 </div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script>
-if(window.pdfjsLib){pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";}
-const ADMIN_PASSWORD='2128';
-const seed=[
- [1,'101','50010001','أحمد محمود علي', 'إسلام الشركاسي'],
- [2,'101','50010002','محمد سالم', 'إسلام الشركاسي'],
- [3,'101','50010003','منى عبد الله', ''],
- [4,'102','50020001','هبة محمد سالم', ''],
- [5,'102','50020002','مصطفى عبد الرحمن', '']
+const DBKEY='gharbia_meter_demo_v2';
+let customers=[
+ {id:1,route:'TNT-01',facility:'15423',name:'أحمد محمد السيد',last:'1250',reading:'',original:'',marked:'',saved:false},
+ {id:2,route:'TNT-01',facility:'15424',name:'إسلام شكري',last:'980',reading:'',original:'',marked:'',saved:false},
+ {id:3,route:'TNT-01',facility:'15425',name:'عمرو الكهربائي',last:'2570',reading:'',original:'',marked:'',saved:false},
+ {id:4,route:'TNT-02',facility:'15426',name:'خالد خلاف',last:'735',reading:'',original:'',marked:'',saved:false},
+ {id:5,route:'TNT-02',facility:'15427',name:'أشرف الشناط',last:'1490',reading:'',original:'',marked:'',saved:false},
+ {id:6,route:'TNT-02',facility:'15428',name:'السنوسي',last:'870',reading:'',original:'',marked:'',saved:false}
 ];
-let people=JSON.parse(localStorage.getItem('qare_people')||'null')||seed.map(x=>({id:x[0],route:x[1],no:x[2],name:x[3],reader:x[4],previous:0,current:null,photo:''}));
-let readers=JSON.parse(localStorage.getItem('qare_readers')||'null')||['إسلام الشركاسي'];
-let history=JSON.parse(localStorage.getItem('qare_history')||'[]');
-let areas=JSON.parse(localStorage.getItem('qare_areas')||'[]');
-let idx=0;
-const $=id=>document.getElementById(id);
-function save(){localStorage.setItem('qare_people',JSON.stringify(people));localStorage.setItem('qare_readers',JSON.stringify(readers));localStorage.setItem('qare_history',JSON.stringify(history));localStorage.setItem('qare_areas',JSON.stringify(areas));}
-function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(id==='customers')renderCustomers();if(id==='history')renderHistory();if(id==='admin')renderAdmin();if(id==='reading')fillPeople();}
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.page));
-function adminEntry(){let p=prompt('أدخل كلمة مرور الأدمن');if(p===ADMIN_PASSWORD)go('admin');else if(p!==null)alert('كلمة المرور غير صحيحة');}
-function routes(){let a=[...new Set(people.map(p=>p.route))];$('routeSelect').innerHTML=a.map(x=>`<option>${esc(x)}</option>`).join('');$('customerRoute').innerHTML='<option value="">كل المسارات</option>'+a.map(x=>`<option>${esc(x)}</option>`).join('');}
-function stats(){$('total').textContent=people.length;$('done').textContent=people.filter(p=>p.current!==null).length;$('remaining').textContent=people.filter(p=>p.current===null).length;}
-function showRoute(){go('customers');$('customerRoute').value=$('routeSelect').value;renderCustomers();}
-function renderCustomers(){let q=$('search').value.trim().toLowerCase(),r=$('customerRoute').value;let a=people.filter(p=>(!r||p.route===r)&&(!q||p.name.toLowerCase().includes(q)||p.no.includes(q)));$('customerTable').innerHTML=table(a);}
-function table(a){return '<div style="overflow-x:auto"><table><thead><tr><th>مسلسل</th><th>المسار</th><th>رقم الاشتراك</th><th>اسم المشترك</th><th>القارئ</th><th>الحالة</th></tr></thead><tbody>'+a.map(p=>`<tr><td>${p.id}</td><td>${esc(p.route)}</td><td>${esc(p.no)}</td><td>${esc(p.name)}</td><td>${esc(p.reader||'غير مسند')}</td><td>${p.current===null?'لم يقرأ':'تمت القراءة'}</td></tr>`).join('')+'</tbody></table></div>';}
-function fillPeople(){ $('personSelect').innerHTML=people.map((p,i)=>`<option value="${i}">${esc(p.name)} — ${esc(p.no)}</option>`).join('');if(people.length){idx=Math.min(idx,people.length-1);$('personSelect').value=idx;loadPerson();}}
-function loadPerson(){idx=Number($('personSelect').value)||0;let p=people[idx];if(!p)return;$('subNo').value=p.no;$('previous').value=p.previous;$('route').value=p.route;$('current').value=p.current??'';$('preview').hidden=!p.photo;if(p.photo)$('preview').src=p.photo;}
-function move(d){if(!people.length)return;idx=Math.max(0,Math.min(people.length-1,idx+d));$('personSelect').value=idx;loadPerson();}
-function saveReading(){let p=people[idx],v=Number($('current').value);if(!p||$('current').value===''||!Number.isFinite(v)||v<0){alert('اكتب قراءة صحيحة');return false;}if(v<p.previous){if(!confirm('القراءة الحالية أقل من السابقة. هل تريد الحفظ؟'))return false;}p.current=v;history.unshift({date:new Date().toLocaleString('ar-EG'),name:p.name,no:p.no,route:p.route,previous:p.previous,current:v,consumption:v-p.previous});save();stats();$('readingMsg').textContent='تم حفظ القراءة بنجاح';return true;}
-function saveAndNext(){if(saveReading()){let n=people.findIndex((p,i)=>i>idx&&p.current===null);if(n<0)n=people.findIndex(p=>p.current===null);if(n>=0){idx=n;$('personSelect').value=idx;loadPerson();}else alert('تمت قراءة جميع المشتركين');}}
-function imageChosen(e){let f=e.target.files[0];if(!f)return;let rd=new FileReader();rd.onload=()=>{people[idx].photo=rd.result;$('preview').src=rd.result;$('preview').hidden=false;save();};rd.readAsDataURL(f);}
-function renderHistory(){$('historyTable').innerHTML=history.length?'<div style="overflow-x:auto"><table><tr><th>التاريخ</th><th>المشترك</th><th>رقم الاشتراك</th><th>السابقة</th><th>الحالية</th><th>الاستهلاك</th></tr>'+history.map(h=>`<tr><td>${esc(h.date)}</td><td>${esc(h.name)}</td><td>${esc(h.no)}</td><td>${h.previous}</td><td>${h.current}</td><td>${h.consumption}</td></tr>`).join('')+'</table></div>':'لا توجد قراءات مسجلة بعد';}
-function addReader(){let n=$('newReader').value.trim();if(!n)return alert('اكتب اسم القارئ');if(!readers.includes(n))readers.push(n);$('newReader').value='';save();renderAdmin();}
-function addCustomer(){let name=$('newName').value.trim(),no=$('newNo').value.trim(),route=$('newRoute').value.trim();if(!name||!no||!route)return alert('أكمل بيانات المشترك');if(people.some(p=>p.no===no))return alert('رقم الاشتراك موجود بالفعل');people.push({id:people.length+1,route,no,name,reader:'',previous:0,current:null,photo:''});$('newName').value=$('newNo').value=$('newRoute').value='';save();routes();stats();renderAdmin();}
-function adminTab(name){document.querySelectorAll('.admin-pane').forEach(x=>x.hidden=x.id!=='admin-'+name);if(name==='readers')renderReaderAdmin();if(name==='distribution')renderDistribution();if(name==='areas')renderAreas();if(name==='customersAdmin')renderAdminCustomers();if(name==='reports')renderLoadReport();}
-function renderAdmin(){renderReaderAdmin();renderDistribution();renderAreas();renderAdminCustomers();renderLoadReport();}
-function renderReaderAdmin(){ $('readerAdminTable').innerHTML='<div style="overflow-x:auto"><table><tr><th>اسم القارئ</th><th>عدد المشتركين</th><th>الإجراء</th></tr>'+readers.map((r,i)=>{let n=people.filter(p=>p.reader===r).length;return `<tr><td>${esc(r)}</td><td>${n}</td><td><button class="secondary" onclick="renameReader(${i})">تعديل</button> <button class="danger" onclick="deleteReader(${i})">حذف</button></td></tr>`}).join('')+'</table></div>';}
-function renameReader(i){let v=prompt('اكتب الاسم الجديد للقارئ',readers[i]);if(!v||!v.trim())return;v=v.trim();let old=readers[i];if(readers.includes(v)&&v!==old)return alert('الاسم موجود بالفعل');readers[i]=v;people.forEach(p=>{if(p.reader===old)p.reader=v});save();renderAdmin();}
-function deleteReader(i){let r=readers[i];if(!confirm('حذف القارئ؟ سيتم جعل المشتركين المسندين إليه غير مسندين.'))return;people.forEach(p=>{if(p.reader===r)p.reader=''});readers.splice(i,1);save();renderAdmin();}
-function renderDistribution(){if(!$('distributionTable'))return;let q=($('bulkSearch').value||'').trim().toLowerCase(),route=$('bulkRoute').value;let routesList=[...new Set(people.map(p=>p.route))].sort((a,b)=>String(a).localeCompare(String(b),'ar',{numeric:true}));$('bulkRoute').innerHTML='<option value="">كل المسارات</option>'+routesList.map(r=>`<option value="${esc(r)}">${esc(r)}</option>`).join('');$('bulkRoute').value=route;$('bulkReader').innerHTML='<option value="">اختر القارئ</option>'+readers.map(r=>`<option value="${esc(r)}">${esc(r)}</option>`).join('');let a=people.map((p,i)=>({...p,_i:i})).filter(p=>(!route||String(p.route)===String(route))&&(!q||p.name.toLowerCase().includes(q)||p.no.includes(q)));$('adminTotal').textContent=people.length;$('adminUnassigned').textContent=people.filter(p=>!p.reader).length;$('adminReaderCount').textContent=readers.length;$('distributionTable').innerHTML='<div style="overflow-x:auto"><table><tr><th>تحديد</th><th>المسلسل</th><th>المسار</th><th>الاشتراك</th><th>الاسم</th><th>القارئ الحالي</th></tr>'+a.map(p=>`<tr><td><input type="checkbox" class="bulk-check" value="${p._i}" onchange="updateBulkCount()" style="width:auto"></td><td>${p.id}</td><td>${esc(p.route)}</td><td>${esc(p.no)}</td><td>${esc(p.name)}</td><td>${esc(p.reader||'غير مسند')}</td></tr>`).join('')+'</table></div>';updateBulkCount();}
-function updateBulkCount(){let n=document.querySelectorAll('.bulk-check:checked').length;if($('bulkSelectedCount'))$('bulkSelectedCount').textContent='المحدد حاليًا: '+n+' مشترك';}
-function clearBulkSelection(){document.querySelectorAll('.bulk-check').forEach(c=>c.checked=false);updateBulkCount();}
-function toggleVisibleChecks(v){document.querySelectorAll('.bulk-check').forEach(c=>c.checked=v);updateBulkCount();}
-function selectWholeRoute(){if(!$('bulkRoute').value)return alert('اختار مسارًا محددًا أولاً من القائمة');if($('bulkSearch').value.trim()){$('bulkSearch').value='';renderDistribution();}toggleVisibleChecks(true);alert('تم تحديد كل مشتركي المسار. يمكنك إزالة أي اسم بإلغاء علامة الاختيار بجواره.');}
-function selectSerialRange(){let from=Number($('bulkFrom').value),to=Number($('bulkTo').value);if(!from||!to||from>to)return alert('اكتب بداية ونهاية صحيحتين للنطاق');document.querySelectorAll('.bulk-check').forEach(c=>{let p=people[Number(c.value)];c.checked=Number(p.id)>=from&&Number(p.id)<=to;});updateBulkCount();}
-function bulkAssign(){let r=$('bulkReader').value,ids=[...document.querySelectorAll('.bulk-check:checked')].map(c=>Number(c.value));if(!r)return alert('اختر القارئ أولاً');if(!ids.length)return alert('حدد مشتركًا واحدًا على الأقل');if(!confirm('تأكيد إسناد '+ids.length+' مشترك إلى '+r+'؟'))return;ids.forEach(i=>people[i].reader=r);save();renderAdmin();alert('تم إسناد '+ids.length+' مشترك للقارئ '+r);}
-function bulkUnassign(){let ids=[...document.querySelectorAll('.bulk-check:checked')].map(c=>Number(c.value));if(!ids.length)return alert('حدد المشتركين أولاً');if(!confirm('تأكيد سحب الإسناد من '+ids.length+' مشترك؟'))return;ids.forEach(i=>people[i].reader='');save();renderAdmin();alert('تم سحب الإسناد من '+ids.length+' مشترك');}
-function renderAreas(){if(!$('areasTable'))return;$('areasTable').innerHTML=areas.length?'<table><tr><th>النوع</th><th>الاسم</th><th>إجراء</th></tr>'+areas.map((a,i)=>`<tr><td>${esc(a.type)}</td><td>${esc(a.name)}</td><td><button class="danger" onclick="deleteArea(${i})">حذف</button></td></tr>`).join('')+'</table>':'لم تتم إضافة مناطق بعد.';}
-function addArea(){let type=$('areaType').value,name=$('areaName').value.trim();if(!name)return alert('اكتب اسم المنطقة');if(areas.some(a=>a.type===type&&a.name===name))return alert('موجودة بالفعل');areas.push({type,name});$('areaName').value='';save();renderAreas();}
-function deleteArea(i){if(confirm('حذف هذا العنصر؟')){areas.splice(i,1);save();renderAreas();}}
-function renderAdminCustomers(){if(!$('adminCustomerTable'))return;let q=($('adminCustomerSearch').value||'').trim().toLowerCase(),a=people.map((p,i)=>({...p,_i:i})).filter(p=>!q||p.name.toLowerCase().includes(q)||p.no.includes(q));$('adminCustomerTable').innerHTML='<div style="overflow-x:auto"><table><tr><th>المسلسل</th><th>المسار</th><th>رقم الاشتراك</th><th>الاسم</th><th>القارئ</th><th>تعديل</th><th>حذف</th></tr>'+a.map(p=>`<tr><td>${p.id}</td><td>${esc(p.route)}</td><td>${esc(p.no)}</td><td>${esc(p.name)}</td><td>${esc(p.reader||'غير مسند')}</td><td><button class="secondary" onclick="editCustomer(${p._i})">تعديل</button></td><td><button class="danger" onclick="deleteCustomer(${p._i})">حذف</button></td></tr>`).join('')+'</table></div>';}
-function editCustomer(i){let p=people[i],name=prompt('اسم المشترك',p.name);if(name===null)return;let no=prompt('رقم الاشتراك',p.no);if(no===null)return;let route=prompt('المسار',p.route);if(route===null)return;if(!name.trim()||!no.trim()||!route.trim())return alert('البيانات لا يمكن أن تكون فارغة');if(people.some((x,j)=>j!==i&&x.no===no.trim()))return alert('رقم الاشتراك مستخدم لمشترك آخر');p.name=name.trim();p.no=no.trim();p.route=route.trim();save();routes();renderAdminCustomers();}
-function deleteCustomer(i){if(!confirm('تأكيد حذف المشترك وسجل قراءاته؟'))return;let no=people[i].no;people.splice(i,1);history=history.filter(h=>h.no!==no);save();stats();routes();renderAdminCustomers();}
-function renderLoadReport(){if(!$('loadReport'))return;$('loadReport').innerHTML='<table><tr><th>القارئ</th><th>عدد التكليفات</th><th>المتبقي حتى 5000</th><th>الحالة</th></tr>'+readers.map(r=>{let n=people.filter(p=>p.reader===r).length;return `<tr><td>${esc(r)}</td><td>${n}</td><td>${Math.max(0,5000-n)}</td><td>${n>5000?'تجاوز الحد':n>=4500?'اقترب من الحد':'طبيعي'}</td></tr>`}).join('')+'</table>';}
-function assignCustomer(){let p=people[Number($('assignPerson').value)],r=$('assignReader').value;if(!p||!r)return;p.reader=r;save();renderAdmin();alert('تم إسناد المشترك');}
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function exportCSV(){let rows=[['المسلسل','المسار','رقم الاشتراك','اسم المشترك','القارئ','القراءة السابقة','القراءة الحالية'],...people.map(p=>[p.id,p.route,p.no,p.name,p.reader,p.previous,p.current??''])];let csv='\ufeff'+rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(',')).join('\n');download('meter-readings.csv',csv,'text/csv;charset=utf-8');}
-function backupJSON(){download('meter-backup.json',JSON.stringify({people,readers,history,areas},null,2),'application/json');}
-function restoreJSON(e){let f=e.target.files[0];if(!f)return;let rd=new FileReader();rd.onload=()=>{try{let d=JSON.parse(rd.result);if(!Array.isArray(d.people))throw 0;people=d.people;readers=d.readers||[];history=d.history||[];areas=d.areas||[];save();routes();stats();renderAdmin();alert('تمت الاستعادة');}catch(_){alert('ملف النسخة غير صالح');}};rd.readAsText(f);}
-function download(n,c,t){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([c],{type:t}));a.href=u;a.download=n;a.click();URL.revokeObjectURL(u);}
-
-function clearPdfImport(){$('pdfStatus').textContent='تم مسح النتائج.';$('pdfPreview').innerHTML='';$('pdfFile').value='';}
-function parseMeterPageItems(items,pageWidth){
- // The sample register is laid out right-to-left: serial, route, subscription, name.
- const valid=items.filter(i=>String(i.str||'').trim() && i.transform && Number.isFinite(i.transform[4]) && Number.isFinite(i.transform[5]));
- const sorted=valid.map(i=>({str:String(i.str).trim(),x:i.transform[4]+(i.width||0)/2,y:i.transform[5]})).sort((a,b)=>b.y-a.y);
- const groups=[];
- for(const item of sorted){
-  let g=groups.find(x=>Math.abs(x.y-item.y)<=5);
-  if(!g){g={y:item.y,items:[]};groups.push(g);} g.items.push(item);
- }
- const out=[];
- for(const g of groups){
-  let serial='',route='',no=''; const nameParts=[];
-  for(const it of g.items){
-   const digits=it.str.replace(/[\u200e\u200f\u202a-\u202e]/g,'').trim();
-   if(it.x>pageWidth*.72 && /^\d{1,5}$/.test(digits)) serial=digits;
-   else if(it.x>pageWidth*.53 && it.x<=pageWidth*.72 && /^\d{1,5}$/.test(digits)) route=digits;
-   else if(it.x>pageWidth*.32 && it.x<=pageWidth*.53 && /^\d{5,}$/.test(digits)) no=digits;
-   else if(it.x<=pageWidth*.32 && !/^\d+$/.test(digits)) nameParts.push(it);
-  }
-  if(serial && route && no && nameParts.length){
-   const name=nameParts.sort((a,b)=>b.x-a.x).map(x=>x.str).join(' ').replace(/\s+/g,' ').trim();
-   if(name)out.push({serial:Number(serial),route,no,name});
-  }
- }
- return out.sort((a,b)=>a.serial-b.serial);
-}
-function parseMeterLines(text){
- const out=[]; const lines=text.split(/\r?\n/).map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean);
- for(const line of lines){
-  const m=line.match(/^(\d{1,5})\s+(\d{1,5})\s+(\d{5,})\s+(.+)$/);
-  if(m)out.push({serial:Number(m[1]),route:m[2],no:m[3],name:m[4]});
- }
- return out;
-}
-async function extractPdf(){
- const f=$('pdfFile').files[0]; if(!f)return alert('اختار ملف PDF الأول.');
- if(!window.pdfjsLib)return alert('تعذر تحميل قارئ PDF. تأكد من اتصال الإنترنت ثم أعد المحاولة.');
- $('pdfStatus').textContent='جاري قراءة صفحات PDF...';$('pdfPreview').innerHTML='';
- try{
-  const data=new Uint8Array(await f.arrayBuffer());
-  const pdf=await pdfjsLib.getDocument({data}).promise;
-  let rows=[],allText='',needsOCR=false;
-  for(let n=1;n<=pdf.numPages;n++){
-   $('pdfStatus').textContent=`قراءة الصفحة ${n} من ${pdf.numPages}...`;
-   const pg=await pdf.getPage(n),content=await pg.getTextContent();
-   const txt=content.items.map(i=>i.str).join(' ').trim();
-   allText+='\n'+txt;
-   if(txt.length>25)rows.push(...parseMeterPageItems(content.items,pg.view[2]-pg.view[0]));else needsOCR=true;
-  }
-  // OCR is retained as a fallback for scanned pages; the text-layer coordinate parser is preferred.
-  if(needsOCR && !rows.length){
-   if(!window.Tesseract)throw new Error('مكتبة التعرف الضوئي لم تُحمّل. تحقق من الإنترنت.');
-   const worker=await Tesseract.createWorker('ara+eng');
-   try{for(let n=1;n<=pdf.numPages;n++){
-    $('pdfStatus').textContent=`التعرف على الكتابة في الصفحة ${n} من ${pdf.numPages}...`;
-    const pg=await pdf.getPage(n),vp=pg.getViewport({scale:2});
-    const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');canvas.width=vp.width;canvas.height=vp.height;
-    await pg.render({canvasContext:ctx,viewport:vp}).promise;
-    const result=await worker.recognize(canvas);allText+='\n'+result.data.text;
-   }}finally{await worker.terminate();}
-   rows=parseMeterLines(allText);
-  }
-  // Remove duplicate rows caused by overlapping text fragments/pages.
-  const seen=new Set();rows=rows.filter(r=>{const k=String(r.no);if(seen.has(k))return false;seen.add(k);return true;});
-  window.pdfImportRows=rows;
-  if(!rows.length){$('pdfStatus').textContent='تمت قراءة الملف، لكن لم أتعرف على الصفوف تلقائيًا. راجع النص المستخرج أدناه.';$('pdfPreview').innerHTML='<textarea rows="12" style="width:100%">'+esc(allText.slice(0,12000))+'</textarea>';return;}
-  $('pdfStatus').textContent=`تم استخراج ${rows.length} مشترك. راجع ترتيب الأعمدة والبيانات قبل الحفظ.`;
-  $('pdfPreview').innerHTML='<div style="overflow-x:auto"><table><thead><tr><th>مسلسل</th><th>مسار</th><th>رقم اشتراك</th><th>اسم المشترك</th></tr></thead><tbody>'+rows.map((r,i)=>`<tr><td><input data-pdf="${i}" data-k="serial" value="${r.serial}"></td><td><input data-pdf="${i}" data-k="route" value="${esc(r.route)}"></td><td><input data-pdf="${i}" data-k="no" value="${esc(r.no)}"></td><td><input data-pdf="${i}" data-k="name" value="${esc(r.name)}"></td></tr>`).join('')+'</tbody></table></div><div class="actions"><button class="green" onclick="savePdfImport()">اعتماد وحفظ المشتركين</button></div>';
- }catch(err){$('pdfStatus').textContent='حصلت مشكلة أثناء قراءة الملف: '+err.message;}
-}
-function savePdfImport(){
- const rows=window.pdfImportRows||[];
- document.querySelectorAll('[data-pdf]').forEach(el=>{const r=rows[Number(el.dataset.pdf)];if(r)r[el.dataset.k]=el.dataset.k==='serial'?Number(el.value):el.value.trim();});
- let added=0;
- for(const r of rows){
-  if(!r.no||!r.name||!r.route)continue;
-  if(people.some(p=>p.no===String(r.no)))continue;
-  people.push({id:people.length+1,route:String(r.route),no:String(r.no),name:String(r.name),reader:'',previous:0,current:null,photo:''});added++;
- }
- save();routes();stats();$('pdfStatus').textContent=`تم حفظ ${added} مشترك جديد. تم تجاهل أرقام الاشتراك المكررة.`;renderCustomers();
-}
-
-routes();stats();fillPeople();
+let current=0,viewerIndex=0,viewerOriginal=false,returnTo='gallery';
+function persist(){try{localStorage.setItem(DBKEY,JSON.stringify(customers))}catch(e){msg('مساحة التخزين غير كافية؛ جرّب صورة أصغر.')}} 
+function load(){try{let x=JSON.parse(localStorage.getItem(DBKEY));if(Array.isArray(x)&&x.length)customers=x}catch(e){}}
+function msg(t){document.getElementById('message').textContent=t}
+function showScreen(id){document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.getElementById('tabHome').classList.toggle('active',id==='home');document.getElementById('tabCustomers').classList.toggle('active',id==='customers');document.querySelectorAll('.navitem').forEach(x=>x.classList.remove('active'));let nav={home:'navHome',customers:'navCustomers',gallery:'navGallery'}[id];if(nav)document.getElementById(nav).classList.add('active');if(id==='customers')renderRows();if(id==='gallery')renderGallery();if(id==='detail')renderDetail()}
+function stats(){let d=customers.filter(x=>x.saved).length,p=Math.round(d/customers.length*100),r=customers.length-d;['doneCount','doneCount2'].forEach(i=>document.getElementById(i).textContent=d);['allCount','allCount2'].forEach(i=>document.getElementById(i).textContent=customers.length);['percent','percent2'].forEach(i=>document.getElementById(i).textContent=p+'%');['remainCount','remainCount2'].forEach(i=>document.getElementById(i).textContent=r)}
+function renderRows(){let q=(document.getElementById('search')?.value||'').trim();let a=customers.filter(c=>(c.name+c.facility+c.route).includes(q));document.getElementById('customerRows').innerHTML=a.map(c=>`<tr><td>${c.id}</td><td>${c.route}</td><td>${c.facility}</td><td class="name" onclick="openDetail(${c.id-1})">${c.name}</td><td><input class="reading" inputmode="decimal" placeholder="قراءة" value="${esc(c.reading)}" onchange="customers[${c.id-1}].reading=this.value;persist()"></td><td><button class="cam" onclick="openDetail(${c.id-1})">📷</button></td><td><button class="save" onclick="quickSave(${c.id-1})">حفظ</button></td></tr>`).join('');stats()}
+function esc(s){return String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+function quickSave(i){if(!customers[i].reading){msg('أدخل القراءة أولاً للمشترك '+customers[i].name);return}customers[i].saved=true;persist();renderRows();msg('تم حفظ قراءة '+customers[i].name)}
+function openDetail(i){current=i;showScreen('detail')}
+function renderDetail(){let c=customers[current];document.getElementById('detailInfo').innerHTML=`<div class="detailline"><b>اسم المشترك</b><strong>${esc(c.name)}</strong></div><div class="detailline"><b>رقم المنشأة</b><strong>${esc(c.facility)}</strong></div><div class="detailline"><b>المسار</b><strong>${esc(c.route)}</strong></div><div class="detailline"><b>رقم المسلسل</b><strong>${c.id}</strong></div>`;document.getElementById('lastReading').textContent=c.last||'—';document.getElementById('detailReading').value=c.reading||'';document.getElementById('violationDescription').value=c.violationDescription||'';let va=document.getElementById('violationPhotoArea');va.innerHTML=c.violationPhoto?`<img src="${c.violationPhoto}" alt="صورة المخالفة">`:`<div class="placeholder">📷<br>صورة المخالفة منفصلة عن صورة العداد</div>`;let area=document.getElementById('photoArea');area.innerHTML=c.original?`<img src="${c.marked||c.original}" alt="صورة العداد" onclick="openViewer(${current})">`:`<div class="placeholder">📷<br>لا توجد صورة بعد<br>التقط صورة للعداد أو اخترها من المعرض</div>`;document.getElementById('detailMessage').textContent=c.original?'الصورة محفوظة ويمكن فتحها للمراجعة.':'لم يتم تصوير العداد بعد.'}
+function handleDetailPhoto(input){let f=input.files?.[0];if(!f)return;let reader=new FileReader();reader.onload=()=>{customers[current].original=reader.result;makeWatermark(current).then(data=>{customers[current].marked=data;persist();renderDetail();document.getElementById('detailMessage').textContent='تم تجهيز الصورة الأصلية والنسخة التي تحمل بيانات المشترك.'})};reader.readAsDataURL(f);input.value=''}
+function makeWatermark(i){return new Promise(resolve=>{let c=customers[i],img=new Image();img.onload=()=>{let canvas=document.createElement('canvas'),w=img.naturalWidth,h=img.naturalHeight;canvas.width=w;canvas.height=h;let x=canvas.getContext('2d');x.drawImage(img,0,0,w,h);let band=Math.max(65,Math.round(h*.10));x.fillStyle='rgba(255,255,255,.88)';x.fillRect(0,h-band,w,band);x.fillStyle='#063f70';x.font=`bold ${Math.max(18,Math.round(w*.027))}px Tahoma`;x.textAlign='right';let date=new Date().toLocaleString('ar-EG');x.fillText(c.name,w-18,h-band+Math.round(band*.36));x.font=`${Math.max(13,Math.round(w*.019))}px Tahoma`;x.fillText('منشأة: '+c.facility+'  |  المسار: '+c.route,w-18,h-band+Math.round(band*.66));x.fillText('تاريخ التصوير: '+date,w-18,h-10);resolve(canvas.toDataURL('image/jpeg',.94))};img.onerror=()=>resolve(c.original);img.src=c.original})}
+function handleViolationPhoto(input){let f=input.files?.[0];if(!f)return;let r=new FileReader();r.onload=()=>{customers[current].violationPhoto=r.result;persist();renderDetail();document.getElementById('detailMessage').textContent='تم إرفاق صورة المخالفة بشكل منفصل عن صورة العداد.'};r.readAsDataURL(f);input.value=''}
+function saveViolation(){let c=customers[current];c.violationDescription=document.getElementById('violationDescription').value.trim();persist();document.getElementById('detailMessage').textContent='تم حفظ وصف المخالفة'+(c.violationPhoto?' والصورة المرفقة.':'.')}
+function deleteViolationPhoto(){if(!customers[current].violationPhoto)return;if(confirm('حذف صورة المخالفة؟')){customers[current].violationPhoto='';persist();renderDetail()}}
+function saveDetail(){let c=customers[current];c.reading=document.getElementById('detailReading').value.trim();if(!c.reading){document.getElementById('detailMessage').textContent='لا يمكن الحفظ بدون إدخال القراءة.';return}c.saved=true;persist();stats();document.getElementById('detailMessage').textContent='تم حفظ قراءة '+c.name+(c.original?' والصورة باسم '+c.name+'_'+c.facility+'.jpg':'، ويمكن إضافة الصورة لاحقًا');}
+function deletePhoto(){if(!customers[current].original)return;if(confirm('حذف صورة هذا المشترك؟')){customers[current].original='';customers[current].marked='';persist();renderDetail()}}
+function moveDetail(d){current=(current+d+customers.length)%customers.length;renderDetail()}
+function renderGallery(){let q=(document.getElementById('gallerySearch')?.value||'').trim();let a=customers.map((c,i)=>({...c,i})).filter(c=>c.original&&(c.name+c.facility).includes(q));document.getElementById('galleryGrid').innerHTML=a.length?a.map(c=>`<div class="thumb"><img src="${c.marked||c.original}" onclick="openViewer(${c.i})"><div><b>${esc(c.name)}</b><br>منشأة: ${esc(c.facility)}<br>${c.saved?'القراءة: '+esc(c.reading):'لم تحفظ القراءة'}</div><button onclick="openViewer(${c.i})">مراجعة الصورة</button></div>`).join(''):'<div class="placeholder" style="grid-column:1/-1">لا توجد صور محفوظة بعد.<br>افتح أحد المشتركين والتقط صورة للعداد.</div>'}
+function showGalleryForCurrent(){returnTo='detail';showScreen('gallery')}
+function openViewer(i){viewerIndex=i;viewerOriginal=false;renderViewer();showScreen('viewer')}
+function renderViewer(){let c=customers[viewerIndex];document.getElementById('viewerImage').src=(viewerOriginal?c.original:c.marked)||c.original;document.getElementById('viewerTitle').textContent='صورة '+c.name;document.getElementById('viewerInfo').textContent='منشأة '+c.facility+' · '+c.route+' · '+(viewerOriginal?'الصورة الأصلية':'الصورة ببيانات المشترك')}
+function toggleOriginal(){viewerOriginal=!viewerOriginal;renderViewer()}
+function exportCsv(){let rows=[['م','مسار','منشأة','مشترك','قراءة','حالة الحفظ'],...customers.map(c=>[c.id,c.route,c.facility,c.name,c.reading,c.saved?'محفوظ':''])];let csv='\\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v||'').replace(/"/g,'""')+'"').join(',')).join('\\n');download('كشف_القراءات.csv','text/csv;charset=utf-8',csv)}
+function backupData(){download('نسخة_احتياطية_العدادات.json','application/json',JSON.stringify(customers));}
+function download(n,t,d){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([d],{type:t}));a.href=u;a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)}
+function importData(input){let f=input.files?.[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let lines=r.result.replace(/^\\uFEFF/,'').split(/\\r?\\n/).filter(Boolean);let parsed=lines.slice(1).map((line,i)=>{let z=line.split(',').map(v=>v.replace(/^"|"$/g,''));return{id:i+1,route:z[1]||'',facility:z[2]||'',name:z[3]||'',last:'',reading:'',original:'',marked:'',saved:false}}).filter(x=>x.name);if(parsed.length){customers=parsed;persist();renderRows();stats();alert('تم استيراد '+parsed.length+' مشترك من ملف CSV')}else alert('لم يتم العثور على صفوف بيانات مناسبة')}catch(e){alert('تعذر قراءة الملف التجريبي')}};r.readAsText(f,'UTF-8');input.value=''}
+load();stats();renderRows();
 </script>
 </body></html>
