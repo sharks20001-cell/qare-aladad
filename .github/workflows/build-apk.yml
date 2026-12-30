@@ -1,11 +1,11 @@
 
-name: Build Android APK
+name: Build Qare Aladad Android APK
 
 on:
   workflow_dispatch:
   push:
     paths:
-      - "qare_aladad_android_source_updated.zip"
+      - "qare_aladad_android_project.zip"
       - ".github/workflows/build-apk.yml"
 
 jobs:
@@ -13,13 +13,8 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
-
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -27,31 +22,21 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Prepare project
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Extract Android project
         run: |
-          mkdir package
-          PACKAGE_ZIP="qare_aladad_android_source_updated.zip"
-          if [ ! -f "$PACKAGE_ZIP" ]; then
-            echo "Updated Android source ZIP not found!"
-            exit 1
-          fi
-          unzip -o "$PACKAGE_ZIP" -d package
-          unzip -o package/qare-aladad-web.zip -d www
-          npm init -y
-          npm install @capacitor/core@6 @capacitor/android@6
-          npm install --save-dev @capacitor/cli@6
-          npx cap init "Qare Aladad" "com.sharks20001cell.qarealadad" --web-dir www
-          npx cap add android
-          npx cap sync android
+          unzip -o qare_aladad_android_project.zip -d .
 
       - name: Build APK
-        working-directory: android
         run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug
+          gradle -p qare_aladad_android assembleDebug
 
-      - name: Save APK
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: qare-aladad-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: qare_aladad_android/app/build/outputs/apk/debug/app-debug.apk
