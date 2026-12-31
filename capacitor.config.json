@@ -1,0 +1,15 @@
+{
+  "appId": "com.sharks20001cell.qarealadad",
+  "appName": "قارئ العداد",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 2200,
+      "launchAutoHide": true,
+      "backgroundColor": "#075A91",
+      "androidScaleType": "CENTER_INSIDE",
+      "showSpinner": false
+    }
+  }
+}
