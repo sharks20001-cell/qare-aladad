@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - "qare_aladad_android_project.zip"
+      - "qare_aladad_android_project_v41_jvm17_fix.zip"
       - ".github/workflows/build-apk.yml"
 
 jobs:
@@ -29,14 +29,15 @@ jobs:
 
       - name: Extract Android project
         run: |
-          unzip -o qare_aladad_android_project.zip -d .
+          unzip -o qare_aladad_android_project_v41_jvm17_fix.zip -d .
 
       - name: Build APK
         run: |
-          gradle -p qare_aladad_android assembleDebug
+          cd qare_aladad_android
+          gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: qare-aladad-apk
-          path: qare_aladad_android/app/build/outputs/apk/debug/app-debug.apk
+          path: qare_aladad/app/build/outputs/apk/debug/app-debug.apk
