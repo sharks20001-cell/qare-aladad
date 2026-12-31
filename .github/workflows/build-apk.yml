@@ -3,7 +3,10 @@ name: Build Qare Aladad Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [ main ]
+    branches: [main]
+    paths:
+      - "qare_aladad_android_project_v41_jvm17_fix.zip"
+      - ".github/workflows/build-apk.yml"
 
 permissions:
   contents: read
@@ -11,6 +14,7 @@ permissions:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -19,91 +23,55 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: "17"
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: "20"
+
+      - name: Extract Android project
+        run: |
+          unzip -q qare_aladad_android_project_v41_jvm17_fix.zip -d qare_project
+          test -f qare_project/package.json
+          test -f qare_project/scripts/copy-vendor.js
+          test -f qare_project/www/index.html
 
       - name: Install npm dependencies
+        working-directory: qare_project
         run: npm install --no-audit --no-fund
 
       - name: Prepare offline libraries
+        working-directory: qare_project
         run: npm run build
 
-      - name: Generate Android icon and splash assets
-        run: npx capacitor-assets generate --android
-
       - name: Create Android project
+        working-directory: qare_project
         run: npx cap add android
 
       - name: Sync Capacitor Android project
+        working-directory: qare_project
         run: npx cap sync android
 
       - name: Add camera permission
+        working-directory: qare_project
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          p = Path('android/app/src/main/AndroidManifest.xml')
+          p = Path("android/app/src/main/AndroidManifest.xml")
           s = p.read_text()
-          marker = '<manifest'
-          pos = s.find('>')
-          if pos < 0:
-              raise SystemExit('Invalid AndroidManifest.xml: manifest tag not found')
-          permissions = '''
-              <uses-permission android:name="android.permission.CAMERA" />
-              <uses-feature android:name="android.hardware.camera" android:required="false" />
-          '''
-          if 'android.permission.CAMERA' not in s:
-              s = s[:pos + 1] + permissions + s[pos + 1:]
+          marker = "<manifest"
+          if marker not in s:
+              raise SystemExit("Invalid AndroidManifest.xml")
+          permission = '    <uses-permission android:name="android.permission.CAMERA" />\\n'
+          if "android.permission.CAMERA" not in s:
+              pos = s.find(">", s.find(marker)) + 1
+              s = s[:pos] + "\\n" + permission + s[pos:]
           p.write_text(s)
-          PY
-
-      - name: Set Java and Kotlin JVM target to 17
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path('android/app/build.gradle')
-          if not p.exists():
-              p = Path('android/app/build.gradle.kts')
-          if not p.exists():
-              raise SystemExit('Android app Gradle file was not generated')
-          s = p.read_text()
-          if p.suffix == '.kts':
-              block = '''
-          android {
-              compileOptions {
-                  sourceCompatibility = JavaVersion.VERSION_17
-                  targetCompatibility = JavaVersion.VERSION_17
-              }
-          }
-          tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
-              kotlinOptions { jvmTarget = "17" }
-          }
-          '''
-              if 'sourceCompatibility = JavaVersion.VERSION_17' not in s:
-                  s += '\n' + block
-          else:
-              block = '''
-          android {
-              compileOptions {
-                  sourceCompatibility JavaVersion.VERSION_17
-                  targetCompatibility JavaVersion.VERSION_17
-              }
-          }
-          tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
-              kotlinOptions { jvmTarget = '17' }
-          }
-          '''
-              if 'sourceCompatibility JavaVersion.VERSION_17' not in s:
-                  s += '\n' + block
-          p.write_text(s)
-          print('Java/Kotlin JVM target set to 17')
           PY
 
       - name: Build debug APK
-        working-directory: android
+        working-directory: qare_project/android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --stacktrace
@@ -112,5 +80,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: qare-aladad-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: qare_project/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
