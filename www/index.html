@@ -822,7 +822,23 @@ main>.screen .card{position:relative;z-index:1;}
  <div class="card">
   <div class="cardtitle">Administrator – لوحة المسؤول</div>
   <div class="hint">إدارة استيراد الكشوف وحذف العملاء والمناطق. كل عملية حساسة تتطلب كلمة مرور المسؤول.</div>
-  <div class="row"><button class="action a-blue" onclick="adminImportFile()">⬆ استيراد PDF / CSV / JSON</button></div>\n  <input id="importFile" type="file" accept=".csv,.json,.pdf,application/pdf,.xlsx,.xls" class="hidden" onchange="importData(this)">
+  <div class="row"><button class="action a-blue" onclick="adminImportFile()">⬆ استيراد PDF / CSV / JSON</button></div>
+  <input id="importFile" type="file" accept=".csv,.json,.pdf,application/pdf,.xlsx,.xls" class="hidden" onchange="importData(this)">
+ <div class="card" id="zoneAdminCard">
+  <div class="cardtitle">النطاق الجغرافي للمناطق</div>
+  <div class="hint">حدود العمل المعتمدة فقط؛ يتم التحقق عند التصوير دون إنترنت أو تتبع مستمر.</div>
+  <label class="zone-field-label" for="zoneRegion">منطقة العمل</label>
+  <select class="meter-status-select" id="zoneRegion" onchange="loadZoneEditor()"><option value="">اختر المنطقة</option></select>
+  <label class="zone-field-label" for="zoneInput">حدود المنطقة (GeoJSON أو إحداثيات)</label>
+  <textarea class="textinput" id="zoneInput" rows="4" dir="ltr" oninput="zoneInputChanged()" placeholder="Latitude, Longitude&#10;30.0000, 31.0000"></textarea>
+  <div class="hint">يمكن إدخال نقاط الحدود بالتتابع، خط العرض ثم خط الطول، كل نقطة في سطر. افصل نطاقات العزب المنفصلة بسطر فارغ. أو استورد ملف GeoJSON معتمد.</div>
+  <input type="file" id="zoneFile" accept=".geojson,.json,application/geo+json,application/json" hidden onchange="importZoneFile(this)">
+  <div class="row zone-actions"><button class="smallbtn blue" onclick="document.getElementById('zoneFile').click()">استيراد الحدود</button><button class="smallbtn purple" onclick="previewZone()">معاينة</button></div>
+  <canvas id="zonePreview" width="360" height="150" role="img" aria-label="معاينة هندسية لشكل حدود منطقة العمل"></canvas>
+  <div class="hint">معاينة الشكل الهندسي للحدود وليست خريطة شوارع.</div>
+  <div class="row zone-actions"><button class="smallbtn green" id="zoneSaveBtn" onclick="saveZone()" disabled>اعتماد النطاق</button><button class="smallbtn red" id="zoneRemoveBtn" onclick="removeZone()" disabled>إلغاء النطاق</button></div>
+  <div class="notice" id="zoneAdminMessage" role="status"></div>
+ </div>
  <div class="card"><div class="cardtitle">النسخ الاحتياطي والتصدير</div>
   <div class="row"><button class="smallbtn green" style="width:100%" onclick="backupData()">☁ إنشاء نسخة احتياطية الآن</button></div>
   <div class="hint">النسخ المحلي التلقائي يعمل كل 3 ساعات أثناء بقاء البرنامج مفتوحًا. آخر نسخة: <b id="backupLast">لم تُنشأ بعد</b></div>
@@ -847,7 +863,9 @@ main>.screen .card{position:relative;z-index:1;}
 <section class="screen" id="transactions">
  <div class="stats"><div class="stat s1"><b id="transactionCount">0</b><span>معاملات مكتملة</span></div><div class="stat s2"><b id="allTransactions">0</b><span>إجمالي العملاء</span></div><div class="stat s3"><b id="transactionPercent">0%</b><span>نسبة الإنجاز</span></div><div class="stat s4"><b id="unreadTransactions">0</b><span>غير مقروء</span></div></div>
  <div class="searchbar"><input id="transactionSearch" placeholder="بحث بالاسم أو رقم الاشتراك أو المسار..." oninput="renderTransactions()"></div>
- <div class="card"><div class="cardtitle">المعاملات التي تم الانتهاء منها</div><div id="transactionRows"></div><div class="hint">اضغط X لإرجاع العميل إلى قائمة العملاء كغير مقروء، مع تسجيل حركة المرتجع.</div></div>
+ <div class="card"><div class="cardtitle">المعاملات التي تم الانتهاء منها</div>
+ <div class="route-filter"><label for="zoneFilter">الرقابة الجغرافية</label><select id="zoneFilter" onchange="renderTransactions()"><option value="all">كل المعاملات</option><option value="review">تحتاج مراجعة</option><option value="inside">داخل النطاق</option><option value="outside">خارج النطاق</option><option value="uncertain">غير مؤكد</option><option value="unavailable">الموقع غير متاح</option><option value="unconfigured">نطاق غير محدد</option></select></div>
+ <div class="hint" id="zoneTransactionSummary"></div><div id="transactionRows"></div><div class="hint">المرتجع يتطلب سببًا ورقم Administrator، ويحتفظ بالقراءة والصورة السابقة للمراجعة.</div></div>
 </section>
 <section class="screen" id="detail">
  <div class="cardtitle">تفاصيل المشترك</div>
@@ -882,10 +900,10 @@ main>.screen .card{position:relative;z-index:1;}
    <option value="متعذر">متعذر</option>
   </select>
  </div>
- <div class="readbox"><div class="readpanel"><label>آخر قراءة</label><strong id="lastReading">—</strong></div><div class="readpanel"><label>القراءة الحالية</label><input id="detailReading" class="textinput" inputmode="decimal" placeholder="أدخل القراءة" oninput="if(customers[current])customers[current].reading=this.value"></div></div>
- <div class="photoarea" id="photoArea"><div class="placeholder">📷<br>لا توجد صورة بعد<br>التقط صورة للعداد أو اخترها من المعرض</div></div>
- <div class="photo-buttons"><button class="smallbtn red" onclick="deletePhoto()">حذف الصورة</button><button class="smallbtn blue" onclick="showGalleryForCurrent()">عرض الصور</button><button class="smallbtn purple" onclick="document.getElementById('detailPhoto').click()">📷 تصوير</button></div>
- <input id="detailPhoto" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleDetailPhoto(this)">
+ <div class="readbox"><div class="readpanel"><label>آخر قراءة</label><strong id="lastReading">—</strong></div><div class="readpanel"><label>القراءة الحالية</label><input id="detailReading" class="textinput" inputmode="decimal" placeholder="أدخل القراءة" oninput="if(customers[current]&&!customers[current].saved&&!captureBusy&&!operationBusy){customers[current].reading=this.value;refreshEvidenceControls()}"></div></div>
+ <div class="photoarea" id="photoArea"><div class="placeholder">📷<br>لا توجد صورة بعد<br>التصوير من كاميرا الهاتف إجباري لكل حالة</div></div>
+ <div class="photo-buttons"><button class="smallbtn red" onclick="deletePhoto()">حذف الصورة</button><button class="smallbtn blue" onclick="showGalleryForCurrent()">عرض الصور</button><button id="captureMeterBtn" class="smallbtn purple" onclick="captureEvidence('meter')">📷 تصوير مباشر</button></div>
+ <div id="captureStatus" class="hint" role="status">يلزم التقاط صورة جديدة قبل الحفظ.</div>
  <div class="detail-subtabs" role="tablist" aria-label="أقسام بيانات المشترك">
   <button type="button" class="detail-subtab active" id="detailDataTab" onclick="showDetailTab('data')">📋 بيانات العداد</button>
   <button type="button" class="detail-subtab" id="detailViolationTab" onclick="showDetailTab('violation')">⚠️ المخالفات</button>
@@ -896,27 +914,25 @@ main>.screen .card{position:relative;z-index:1;}
  <div id="detailViolationPanel" class="detail-tab-panel" hidden>
   <div class="card" style="margin-top:10px">
    <div class="cardtitle">تسجيل مخالفة للمشترك</div>
-   <textarea id="violationDescription" class="textinput" rows="3" style="resize:vertical;line-height:1.7" placeholder="اكتب وصف المخالفة هنا..." oninput="if(customers[current])customers[current].violationDescription=this.value"></textarea>
+   <textarea id="violationDescription" class="textinput" rows="3" style="resize:vertical;line-height:1.7" placeholder="اكتب وصف المخالفة هنا..." oninput="if(customers[current]&&!customers[current].saved&&!captureBusy&&!operationBusy){customers[current].violationDescription=this.value;refreshEvidenceControls()}"></textarea>
    <div class="photoarea" id="violationPhotoArea" style="min-height:120px;margin-top:9px">
     <div class="placeholder">📷<br>صورة المخالفة منفصلة عن صورة العداد</div>
    </div>
    <div class="row">
-    <button class="smallbtn purple" onclick="document.getElementById('violationPhoto').click()">📷 تصوير المخالفة</button>
-    <button class="smallbtn blue" onclick="document.getElementById('violationPhoto').click()">اختيار صورة</button>
+    <button id="captureViolationBtn" class="smallbtn purple" onclick="captureEvidence('violation')">📷 تصوير المخالفة</button>
     <button class="smallbtn red" onclick="deleteViolationPhoto()">حذف صورة المخالفة</button>
    </div>
-   <input id="violationPhoto" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleViolationPhoto(this)">
-   <button class="smallbtn green" style="width:100%" onclick="saveViolation()">حفظ المخالفة</button>
+   <button id="saveViolationBtn" class="smallbtn green" style="width:100%" onclick="saveViolation()" disabled>حفظ المخالفة</button>
    <div class="hint">وصف وصورة المخالفة يُحفظان مع نفس المشترك، بشكل مستقل تمامًا عن صورة العداد.</div>
   </div>
  </div>
- <div class="hint">يحتفظ البرنامج بملف الصورة الأصلي كما استلمه من الكاميرا، ويمكن إنشاء نسخة منفصلة عليها بيانات المشترك. اسم الملف: اسم المشترك_رقم الاشتراك.jpg</div>
- <div class="row"><button class="secondary" onclick="moveDetail(-1)">السابق</button><button class="primary" style="font-weight:800" onclick="saveDetail()">حفظ والتالي</button></div>
+ <div class="hint">يحتفظ البرنامج بملف الصورة كما استلمه من الكاميرا، مع وقت الالتقاط وحساب القارئ ونتيجة الموقع. لا يمكن استيراد صورة من الهاتف.</div>
+ <div class="row"><button class="secondary" onclick="moveDetail(-1)">السابق</button><button id="saveDetailBtn" class="primary" style="font-weight:800" onclick="saveDetail()" disabled>حفظ والتالي</button></div>
  <div class="notice" id="detailMessage"></div>
 </section>
 <section class="screen" id="gallery">
  <div class="cardtitle">معرض صور المشتركين</div>
- <div class="searchbar"><input id="gallerySearch" placeholder="ابحث باسم المشترك أو رقم الاشتراك..." oninput="renderGallery()"></div>
+ <div class="searchbar"><input id="gallerySearch" placeholder="ابحث باسم المشترك أو رقم الاشتراك..." oninput="galleryLimit=24;renderGallery()"></div>
  <div id="galleryGrid" class="gallerygrid"></div>
  <div class="hint">اضغط على أي صورة لفتحها بالحجم الكامل ومراجعة الأصل والنسخة المكتوب عليها البيانات.</div>
 </section>
@@ -937,121 +953,14 @@ const DBKEY='gharbia_meter_demo_v2';
 const CYCLE_KEY='gharbia_meter_cycles_v1';
 const BACKUP_DB='gharbia_meter_backup_db';
 const BACKUP_INTERVAL=3*60*60*1000;
-let customers=[
- {id:1,route:'TNT-01',facility:'15423',name:'أحمد محمد السيد',last:'1250',reading:'',original:'',marked:'',saved:false},
- {id:2,route:'TNT-01',facility:'15424',name:'إسلام شكري',last:'980',reading:'',original:'',marked:'',saved:false},
- {id:3,route:'TNT-01',facility:'15425',name:'عمرو الكهربائي',last:'2570',reading:'',original:'',marked:'',saved:false},
- {id:4,route:'TNT-02',facility:'15426',name:'خالد خلاف',last:'735',reading:'',original:'',marked:'',saved:false},
- {id:5,route:'TNT-02',facility:'15427',name:'أشرف الشناط',last:'1490',reading:'',original:'',marked:'',saved:false},
- {id:6,route:'TNT-02',facility:'15428',name:'السنوسي',last:'870',reading:'',original:'',marked:'',saved:false},
- {id:7,route:'TNT-01',facility:'15407',name:'محمد أحمد',last:'859',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:8,route:'TNT-01',facility:'15408',name:'محمود السيد',last:'896',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:9,route:'TNT-01',facility:'15409',name:'مصطفى إبراهيم',last:'933',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:10,route:'TNT-01',facility:'15410',name:'أحمد علي',last:'970',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:11,route:'TNT-01',facility:'15411',name:'إبراهيم حسن',last:'1007',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:12,route:'TNT-01',facility:'15412',name:'محمد عبد الله',last:'1044',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:13,route:'TNT-01',facility:'15413',name:'سيد محمود',last:'1081',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:14,route:'TNT-01',facility:'15414',name:'عمر خالد',last:'1118',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:15,route:'TNT-01',facility:'15415',name:'يوسف أحمد',last:'1155',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:16,route:'TNT-01',facility:'15416',name:'حسن محمد',last:'1192',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:17,route:'TNT-01',facility:'15417',name:'علي إبراهيم',last:'1229',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:18,route:'TNT-01',facility:'15418',name:'عبد الرحمن سمير',last:'1266',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:19,route:'TNT-01',facility:'15419',name:'طارق فؤاد',last:'1303',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:20,route:'TNT-01',facility:'15420',name:'أيمن صلاح',last:'1340',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:21,route:'TNT-01',facility:'15421',name:'كريم جمال',last:'1377',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:22,route:'TNT-01',facility:'15422',name:'عماد حمدي',last:'1414',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:23,route:'TNT-01',facility:'15423',name:'هاني شريف',last:'1451',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:24,route:'TNT-01',facility:'15424',name:'وليد سعد',last:'1488',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:25,route:'TNT-01',facility:'15425',name:'رامي عادل',last:'1525',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:26,route:'TNT-01',facility:'15426',name:'شريف منصور',last:'1562',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:27,route:'TNT-01',facility:'15427',name:'محمد أحمد 2',last:'1599',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:28,route:'TNT-01',facility:'15428',name:'محمود السيد 2',last:'1636',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:29,route:'TNT-01',facility:'15429',name:'مصطفى إبراهيم 2',last:'1673',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:30,route:'TNT-01',facility:'15430',name:'أحمد علي 2',last:'1710',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:31,route:'TNT-01',facility:'15431',name:'إبراهيم حسن 2',last:'1747',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:32,route:'TNT-02',facility:'15432',name:'محمد عبد الله 2',last:'1784',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:33,route:'TNT-02',facility:'15433',name:'سيد محمود 2',last:'1821',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:34,route:'TNT-02',facility:'15434',name:'عمر خالد 2',last:'1858',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:35,route:'TNT-02',facility:'15435',name:'يوسف أحمد 2',last:'1895',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:36,route:'TNT-02',facility:'15436',name:'حسن محمد 2',last:'1932',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:37,route:'TNT-02',facility:'15437',name:'علي إبراهيم 2',last:'1969',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:38,route:'TNT-02',facility:'15438',name:'عبد الرحمن سمير 2',last:'2006',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:39,route:'TNT-02',facility:'15439',name:'طارق فؤاد 2',last:'2043',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:40,route:'TNT-02',facility:'15440',name:'أيمن صلاح 2',last:'2080',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:41,route:'TNT-02',facility:'15441',name:'كريم جمال 2',last:'2117',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:42,route:'TNT-02',facility:'15442',name:'عماد حمدي 2',last:'2154',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:43,route:'TNT-02',facility:'15443',name:'هاني شريف 2',last:'2191',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:44,route:'TNT-02',facility:'15444',name:'وليد سعد 2',last:'2228',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:45,route:'TNT-02',facility:'15445',name:'رامي عادل 2',last:'2265',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:46,route:'TNT-02',facility:'15446',name:'شريف منصور 2',last:'2302',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:47,route:'TNT-02',facility:'15447',name:'محمد أحمد 3',last:'2339',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:48,route:'TNT-02',facility:'15448',name:'محمود السيد 3',last:'2376',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:49,route:'TNT-02',facility:'15449',name:'مصطفى إبراهيم 3',last:'2413',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:50,route:'TNT-02',facility:'15450',name:'أحمد علي 3',last:'2450',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:51,route:'TNT-02',facility:'15451',name:'إبراهيم حسن 3',last:'2487',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:52,route:'TNT-02',facility:'15452',name:'محمد عبد الله 3',last:'2524',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:53,route:'TNT-02',facility:'15453',name:'سيد محمود 3',last:'2561',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:54,route:'TNT-02',facility:'15454',name:'عمر خالد 3',last:'2598',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:55,route:'TNT-02',facility:'15455',name:'يوسف أحمد 3',last:'2635',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:56,route:'TNT-02',facility:'15456',name:'حسن محمد 3',last:'2672',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:57,route:'TNT-03',facility:'15457',name:'علي إبراهيم 3',last:'2709',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:58,route:'TNT-03',facility:'15458',name:'عبد الرحمن سمير 3',last:'2746',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:59,route:'TNT-03',facility:'15459',name:'طارق فؤاد 3',last:'2783',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:60,route:'TNT-03',facility:'15460',name:'أيمن صلاح 3',last:'2820',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:61,route:'TNT-03',facility:'15461',name:'كريم جمال 3',last:'2857',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:62,route:'TNT-03',facility:'15462',name:'عماد حمدي 3',last:'2894',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:63,route:'TNT-03',facility:'15463',name:'هاني شريف 3',last:'2931',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:64,route:'TNT-03',facility:'15464',name:'وليد سعد 3',last:'2968',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:65,route:'TNT-03',facility:'15465',name:'رامي عادل 3',last:'605',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:66,route:'TNT-03',facility:'15466',name:'شريف منصور 3',last:'642',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:67,route:'TNT-03',facility:'15467',name:'محمد أحمد 4',last:'679',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:68,route:'TNT-03',facility:'15468',name:'محمود السيد 4',last:'716',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:69,route:'TNT-03',facility:'15469',name:'مصطفى إبراهيم 4',last:'753',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:70,route:'TNT-03',facility:'15470',name:'أحمد علي 4',last:'790',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:71,route:'TNT-03',facility:'15471',name:'إبراهيم حسن 4',last:'827',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:72,route:'TNT-03',facility:'15472',name:'محمد عبد الله 4',last:'864',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:73,route:'TNT-03',facility:'15473',name:'سيد محمود 4',last:'901',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:74,route:'TNT-03',facility:'15474',name:'عمر خالد 4',last:'938',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:75,route:'TNT-03',facility:'15475',name:'يوسف أحمد 4',last:'975',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:76,route:'TNT-03',facility:'15476',name:'حسن محمد 4',last:'1012',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:77,route:'TNT-03',facility:'15477',name:'علي إبراهيم 4',last:'1049',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:78,route:'TNT-03',facility:'15478',name:'عبد الرحمن سمير 4',last:'1086',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:79,route:'TNT-03',facility:'15479',name:'طارق فؤاد 4',last:'1123',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:80,route:'TNT-03',facility:'15480',name:'أيمن صلاح 4',last:'1160',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:81,route:'TNT-03',facility:'15481',name:'كريم جمال 4',last:'1197',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:82,route:'TNT-04',facility:'15482',name:'عماد حمدي 4',last:'1234',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:83,route:'TNT-04',facility:'15483',name:'هاني شريف 4',last:'1271',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:84,route:'TNT-04',facility:'15484',name:'وليد سعد 4',last:'1308',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:85,route:'TNT-04',facility:'15485',name:'رامي عادل 4',last:'1345',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:86,route:'TNT-04',facility:'15486',name:'شريف منصور 4',last:'1382',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:87,route:'TNT-04',facility:'15487',name:'محمد أحمد 5',last:'1419',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:88,route:'TNT-04',facility:'15488',name:'محمود السيد 5',last:'1456',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:89,route:'TNT-04',facility:'15489',name:'مصطفى إبراهيم 5',last:'1493',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:90,route:'TNT-04',facility:'15490',name:'أحمد علي 5',last:'1530',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:91,route:'TNT-04',facility:'15491',name:'إبراهيم حسن 5',last:'1567',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:92,route:'TNT-04',facility:'15492',name:'محمد عبد الله 5',last:'1604',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:93,route:'TNT-04',facility:'15493',name:'سيد محمود 5',last:'1641',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:94,route:'TNT-04',facility:'15494',name:'عمر خالد 5',last:'1678',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:95,route:'TNT-04',facility:'15495',name:'يوسف أحمد 5',last:'1715',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:96,route:'TNT-04',facility:'15496',name:'حسن محمد 5',last:'1752',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:97,route:'TNT-04',facility:'15497',name:'علي إبراهيم 5',last:'1789',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:98,route:'TNT-04',facility:'15498',name:'عبد الرحمن سمير 5',last:'1826',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:99,route:'TNT-04',facility:'15499',name:'طارق فؤاد 5',last:'1863',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:100,route:'TNT-04',facility:'15500',name:'أيمن صلاح 5',last:'1900',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:101,route:'TNT-04',facility:'15501',name:'كريم جمال 5',last:'1937',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:102,route:'TNT-04',facility:'15502',name:'عماد حمدي 5',last:'1974',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:103,route:'TNT-04',facility:'15503',name:'هاني شريف 5',last:'2011',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:104,route:'TNT-04',facility:'15504',name:'وليد سعد 5',last:'2048',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:105,route:'TNT-04',facility:'15505',name:'رامي عادل 5',last:'2085',reading:'',original:'',marked:'',saved:false,testData:true},
- {id:106,route:'TNT-04',facility:'15506',name:'شريف منصور 5',last:'2122',reading:'',original:'',marked:'',saved:false,testData:true}
-];
+let customers=[];
 let current=0,viewerIndex=0,viewerOriginal=false,returnTo='gallery';
 let selectedCustomerIds=new Set();
 let customerVisibleCount=20;
-function persist(){try{localStorage.setItem(DBKEY,JSON.stringify(customers))}catch(e){msg('مساحة التخزين غير كافية؛ جرّب صورة أصغر.')}}
-function load(){try{let x=JSON.parse(localStorage.getItem(DBKEY));if(Array.isArray(x)&&x.length){const tests=customers.filter(c=>c.testData&&!x.some(old=>String(old.id)===String(c.id)));customers=x.concat(tests)}}catch(e){}}
+function persist(){try{dataStorage.setItem(DBKEY,JSON.stringify(customers));return true}catch(e){msg('تعذر حفظ البيانات: مساحة التخزين غير كافية.');return false}} 
+function load(){try{let x=JSON.parse(dataStorage.getItem(DBKEY));if(Array.isArray(x))customers=x}catch(e){}}
 function msg(t){document.getElementById('message').textContent=t}
-function showScreen(id){if(id==='administrator'&&!requireAdminPassword('فتح لوحة Administrator'))return;document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.getElementById('tabHome').classList.toggle('active',id==='home');document.getElementById('tabCustomers').classList.toggle('active',id==='customers');document.getElementById('tabTransactions').classList.toggle('active',id==='transactions');document.getElementById('tabAdmin')?.classList.toggle('active',id==='administrator');document.querySelectorAll('.navitem').forEach(x=>x.classList.remove('active'));let nav={home:'navHome',customers:'navCustomers',gallery:'navGallery'}[id];if(nav)document.getElementById(nav).classList.add('active');if(id==='customers')renderRows();if(id==='transactions')renderTransactions();if(id==='gallery')renderGallery();if(id==='detail')renderDetail()}
+function showScreen(id){if(captureBusy||operationBusy)return;if(id==='administrator'&&!requireAdminPassword('فتح لوحة Administrator'))return;document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.getElementById('tabHome').classList.toggle('active',id==='home');document.getElementById('tabCustomers').classList.toggle('active',id==='customers');document.getElementById('tabTransactions').classList.toggle('active',id==='transactions');document.getElementById('tabAdmin')?.classList.toggle('active',id==='administrator');document.querySelectorAll('.navitem').forEach(x=>x.classList.remove('active'));let nav={home:'navHome',customers:'navCustomers',gallery:'navGallery'}[id];if(nav)document.getElementById(nav).classList.add('active');if(id==='administrator')renderZoneAdmin();if(id==='customers')renderRows();if(id==='transactions')renderTransactions();if(id==='gallery')renderGallery();if(id==='detail')renderDetail()}
 function renderDailyChart(){
  const host=document.getElementById('dailyProgressChart');if(!host)return;
  const total=customers.length,now=new Date(),days=[];
@@ -1126,6 +1035,7 @@ function adminDeleteSelected(){
 }
 function deleteOneCustomer(id){selectedCustomerIds=new Set([String(id)]);deleteSelectedCustomers()}
 function deleteSelectedCustomers(adminAuthorized=false){
+ if(captureBusy||operationBusy)return;
  if(!adminAuthorized&&!requireAdminPassword('حذف العملاء'))return;
  let ids=new Set([...selectedCustomerIds].map(String));
  if(!ids.size){msg('حدد عميلًا واحدًا على الأقل للحذف.');return}
@@ -1190,16 +1100,79 @@ function matchesCustomerSearch(c,query){
 }
 function shortRoute(value){const d=String(value??'').trim();return d.length>3?d.slice(-3):d}
 const TXKEY='gharbia_meter_transactions_v1';
-function getTransactionLog(){try{return JSON.parse(localStorage.getItem(TXKEY)||'[]')}catch(e){return []}}
-function addTransactionEvent(c,action,reason=''){let log=getTransactionLog();log.push({customerId:c.id,name:c.name,facility:c.facility,route:c.route,reading:c.reading||'',action,reason,at:new Date().toISOString()});localStorage.setItem(TXKEY,JSON.stringify(log))}
-function finishCustomer(c){c.saved=true;c.transactionAt=new Date().toISOString();if(String(c.reading||'').trim()!=='')c.last=c.reading;addTransactionEvent(c,'completed',(['مظلم','متعذر','مرفوع بالشركة','مغلق','مغلق أو مرفوع'].includes(c.meterStatus||'سليم')?'حالة العداد: '+(c.meterStatus||'سليم'):'') );persist();stats()}
-function quickSave(i){let c=customers[i];if(!c.reading){msg('أدخل القراءة أولاً للمشترك '+c.name);return}finishCustomer(c);renderRows();renderTransactions();msg('تم حفظ قراءة '+c.name+' ونقل العميل تلقائيًا إلى سجل المعاملات.')}
-function renderTransactions(){let q=(document.getElementById('transactionSearch')?.value||'').trim();let a=customers.map((c,i)=>({c,i})).filter(x=>x.c.saved&&matchesSearch([x.c.id,x.c.name,x.c.facility,x.c.route],q)).sort((x,y)=>String(y.c.transactionAt||'').localeCompare(String(x.c.transactionAt||'')));let box=document.getElementById('transactionRows');if(!box)return;box.innerHTML=a.length?a.map(({c})=>`<div class="transaction-row"><div class="transaction-info"><b>${esc(c.name)}</b><small>اشتراك: ${esc(c.facility)} · مسار: ${esc(shortRoute(c.route))}<br>القراءة: ${esc(c.reading)} · ${c.transactionAt?new Date(c.transactionAt).toLocaleString('ar-EG'): 'وقت الحفظ غير مسجل'}</small></div><button class="return-btn" title="إرجاع إلى العملاء كغير مقروء" onclick="returnCustomer(${c.id})">X</button></div>`).join(''):'<div class="transaction-empty">لا توجد معاملات مكتملة حتى الآن.</div>';stats()}
-function returnCustomer(id){let c=customers.find(x=>String(x.id)===String(id));if(!c||!c.saved)return;if(!confirm('إرجاع '+c.name+' إلى قائمة العملاء كغير مقروء؟'))return;addTransactionEvent(c,'returned','إرجاع من سجل المعاملات');c.saved=false;c.reading='';c.transactionAt=null;persist();renderTransactions();renderRows();stats();}
+function getTransactionLog(){try{return JSON.parse(dataStorage.getItem(TXKEY)||'[]')}catch(e){return []}}
+function addTransactionEvent(c,action,reason='',extra={}){
+ const log=getTransactionLog(),actor=activeReader();
+ log.push({customerId:c.id,name:c.name,facility:c.facility,route:c.route,region:c.region||'',reading:String(c.reading??''),status:c.meterStatus||'سليم',action,reason,at:new Date().toISOString(),actor,photoId:c.original||'',capture:c.capture||null,...extra});
+ dataStorage.setItem(TXKEY,JSON.stringify(log));
+}
+async function finishCustomer(c){
+ if(operationBusy||captureBusy||!c||c.saved)return false;
+ const reader=activeReader(),status=c.meterStatus||'سليم';
+ if(!reader){alert('سجّل الدخول أولاً.');return false}
+ if(!photoReady(c)){evidenceMessage('التقط صورة جديدة بكاميرا الهاتف للحالة المحددة قبل الحفظ.');return false}
+ if(!String(c.reading??'').trim()&&!noReadingAllowed(status)){evidenceMessage('أدخل القراءة أولاً.');return false}
+ operationBusy=true;refreshEvidenceControls();
+ try{
+  const record=await readEvidence(c.original);
+  if(!record||!record.blob?.size||!matchesEvidence(c,record,'meter')){evidenceMessage('لم يتم العثور على الصورة الأصلية. أعد التصوير.');return false}
+  if(c.violationDescription?.trim()||c.violationPhoto){
+   const v=await readEvidence(c.violationPhoto);
+   if(!c.violationDescription?.trim()||!v||!matchesEvidence(c,v,'violation')){evidenceMessage('أكمل وصف وصورة المخالفة من الكاميرا أو امسح المسودة غير المكتملة.');return false}
+  }
+  if(!customers.includes(c)||activeReader()!==reader||!photoReady(c))return false;
+  const before={...c},oldLog=dataStorage.getItem(TXKEY);
+  c.saved=true;c.transactionAt=new Date().toISOString();c.savedBy=reader;
+  if(c.priorCompletion){c.previousCompletion=c.priorCompletion;delete c.priorCompletion;}
+  try{
+   addTransactionEvent(c,'completed',c.previousCompletion?.reason||'حالة العداد: '+status,{oldReading:c.previousCompletion?.reading??'',oldStatus:c.previousCompletion?.status??'',oldPhotoId:c.previousCompletion?.photoId??'',newReading:String(c.reading??''),newPhotoId:c.original});
+   if(!persist())throw new Error('تعذر حفظ البيانات');await flushData();
+  }catch(e){Object.keys(c).forEach(k=>delete c[k]);Object.assign(c,before);persist();try{if(oldLog===null)dataStorage.removeItem(TXKEY);else dataStorage.setItem(TXKEY,oldLog)}catch(_){}throw e;}
+  stats();return true;
+ }catch(e){evidenceMessage('لم يتم الحفظ: '+(e.message||'تعذر الوصول للتخزين'));return false}
+ finally{operationBusy=false;refreshEvidenceControls()}
+}
+async function quickSave(i){const c=customers[i];if(!c||c.saved)return;if(!photoReady(c)){openDetail(i);evidenceMessage('التصوير المباشر إجباري، حتى في الحالات التي لا تحتاج قراءة.');return}if(await finishCustomer(c)){renderRows();renderTransactions();msg('تم حفظ '+c.name+' مع الصورة الأصلية.')}else{openDetail(i)}}
+function renderTransactions(){
+ const q=(document.getElementById('transactionSearch')?.value||'').trim(),filter=document.getElementById('zoneFilter')?.value||'all';
+ const completed=customers.filter(c=>c.saved),box=document.getElementById('transactionRows'),summary=document.getElementById('zoneTransactionSummary');if(!box)return;
+ if(summary){const correct=completed.filter(c=>!zoneNeedsReview(c.capture?.location)).length;summary.textContent='داخل النطاق: '+correct+' | للمراجعة: '+(completed.length-correct)}
+ const a=completed.filter(c=>matchesSearch([c.id,c.name,c.facility,c.route,c.region],q)).filter(c=>filter==='all'||(filter==='review'?zoneNeedsReview(c.capture?.location):publicZoneResult(c.capture?.location,c.region).status===filter)).sort((x,y)=>String(y.transactionAt||'').localeCompare(String(x.transactionAt||'')));
+ box.innerHTML=a.length?a.map(c=>`<div class="transaction-row"><div class="transaction-info"><b>${esc(c.name)}</b><small>اشتراك: ${esc(c.facility)} · مسار: ${esc(shortRoute(c.route))}<br>القراءة: ${esc(c.reading)} · ${c.transactionAt?new Date(c.transactionAt).toLocaleString('ar-EG'):'وقت الحفظ غير مسجل'}</small><span class="zone-badge ${zoneBadgeClass(c.capture?.location)}">${esc(zoneDisplay(c.capture?.location,c.region))}</span></div><button class="return-btn" title="إرجاع إلى العملاء كغير مقروء" onclick="returnCustomer(${c.id})">X</button></div>`).join(''):'<div class="transaction-empty">لا توجد معاملات مطابقة.</div>';stats()
+}
+async function returnCustomer(id){
+ if(captureBusy||operationBusy)return;
+ const c=customers.find(x=>String(x.id)===String(id));if(!c||!c.saved)return;
+ if(!requireAdminPassword('إرجاع معاملة محفوظة'))return;
+ const reason=prompt('اكتب سبب إرجاع المعاملة وتعديل القراءة:');if(!reason?.trim())return;
+ if(!confirm('إرجاع '+c.name+'؟ ستظل الصورة والقراءة الأصلية محفوظتين في سجل المراجعة.'))return;
+ const before={...c},oldLog=dataStorage.getItem(TXKEY);
+ operationBusy=true;refreshEvidenceControls();
+ try{
+  const prior={reading:String(c.reading??''),status:c.meterStatus||'سليم',photoId:c.original||'',capture:c.capture||null,by:c.savedBy||'',at:c.transactionAt,reason:reason.trim()};
+  addTransactionEvent(c,'returned',reason.trim(),{oldReading:prior.reading,oldStatus:prior.status,oldPhotoId:prior.photoId});
+  c.priorCompletion=prior;c.saved=false;c.reading='';c.transactionAt=null;c.original='';c.marked='';c.capture=null;c.savedBy='';
+  if(!persist())throw new Error('تعذر حفظ المرتجع');await flushData();
+ }catch(e){Object.keys(c).forEach(k=>delete c[k]);Object.assign(c,before);persist();try{if(oldLog===null)dataStorage.removeItem(TXKEY);else dataStorage.setItem(TXKEY,oldLog)}catch(_){}alert(e.message);return}
+ finally{operationBusy=false;refreshEvidenceControls()}
+ renderTransactions();renderRows();stats();
+}
 
-function openDetail(i){current=i;showScreen('detail')}
+function openDetail(i){if(captureBusy||operationBusy)return;current=i;showScreen('detail')}
 function showDetailTab(tab){const isViolation=tab==='violation';document.getElementById('detailDataPanel').hidden=isViolation;document.getElementById('detailViolationPanel').hidden=!isViolation;document.getElementById('detailDataTab').classList.toggle('active',!isViolation);document.getElementById('detailViolationTab').classList.toggle('active',isViolation)}
-function renderDetail(){showDetailTab('data');let c=customers[current];document.getElementById('detailInfo').innerHTML=`<div class="detailline"><b>اسم المشترك</b><strong>${esc(c.name)}</strong></div><div class="detailline"><b>رقم الاشتراك</b><strong>${esc(c.facility)}</strong></div><div class="detailline"><b>المسار</b><strong>${esc(shortRoute(c.route))}</strong></div><div class="detailline"><b>رقم المسلسل</b><strong>${esc(c.serial??c.id)}</strong></div>`;document.getElementById('lastReading').textContent=c.last||'—';document.getElementById('totalFloors').value=c.totalFloors??'';document.getElementById('activeFloors').value=c.activeFloors??'';document.getElementById('meterStatus').value=c.meterStatus||'سليم';if(!c.meterStatus)c.meterStatus='سليم';document.getElementById('customerPhone').value=c.phone||'';document.getElementById('detailReading').value=c.reading||'';document.getElementById('violationDescription').value=c.violationDescription||'';let va=document.getElementById('violationPhotoArea');va.innerHTML=c.violationPhoto?`<img src="${c.violationPhoto}" alt="صورة المخالفة">`:`<div class="placeholder">📷<br>صورة المخالفة منفصلة عن صورة العداد</div>`;let area=document.getElementById('photoArea');area.innerHTML=c.original?`<img src="${c.marked||c.original}" alt="صورة العداد" onclick="openViewer(${current})">`:`<div class="placeholder">📷<br>لا توجد صورة بعد<br>التقط صورة للعداد أو اخترها من المعرض</div>`;document.getElementById('detailMessage').textContent=c.original?'الصورة محفوظة ويمكن فتحها للمراجعة.':'لم يتم تصوير العداد بعد.'}
+function renderDetail(){
+ showDetailTab('data');const c=customers[current];if(!c)return;
+ document.getElementById('detailInfo').innerHTML=`<div class="detailline"><b>اسم المشترك</b><strong>${esc(c.name)}</strong></div><div class="detailline"><b>رقم الاشتراك</b><strong>${esc(c.facility)}</strong></div><div class="detailline"><b>المسار</b><strong>${esc(shortRoute(c.route))}</strong></div><div class="detailline"><b>رقم المسلسل</b><strong>${esc(c.serial??c.id)}</strong></div>`;
+ document.getElementById('lastReading').textContent=c.last||'—';
+ for(const k of ['totalFloors','activeFloors'])document.getElementById(k).value=c[k]??'';
+ document.getElementById('meterStatus').value=c.meterStatus||'سليم';
+ document.getElementById('customerPhone').value=c.phone||'';
+ document.getElementById('detailReading').value=c.reading||'';
+ document.getElementById('violationDescription').value=c.violationDescription||'';
+ for(const k of ['meterStatus','detailReading','violationDescription'])document.getElementById(k).disabled=!!c.saved;
+ renderEvidencePreviews(c);refreshEvidenceControls();
+ evidenceMessage(c.saved?'معاملة محفوظة. للتعديل استخدم المرتجع المصرح به.':photoReady(c)?'الصورة محفوظة، يمكنك إكمال القراءة.':'التقط صورة جديدة للحالة الحالية قبل الحفظ.');
+}
 function saveCustomerPhone(value){
  let c=customers[current];
  c.phone=String(value||'').trim();
@@ -1207,20 +1180,59 @@ function saveCustomerPhone(value){
  let hint=document.getElementById('customerPhoneHint');
  if(hint)hint.textContent=c.phone?'تم حفظ رقم الهاتف مع بيانات العميل، وسيظل محفوظًا في الدورات القادمة.':'لم يتم إدخال رقم هاتف بعد.';
 }
-function updateMeterStatus(value){const allowed=['سليم','مظلم','مرفوع بالشركة','مغلق','متعذر'];if(!allowed.includes(value))return;customers[current].meterStatus=value;persist();document.getElementById('detailMessage').textContent='تم حفظ حالة العداد: '+value;}
+function updateMeterStatus(value){
+ const c=customers[current];if(!c||c.saved||!['سليم','مظلم','مرفوع بالشركة','مغلق','متعذر'].includes(value))return;
+ c.meterStatus=value;persist();refreshEvidenceControls();evidenceMessage(photoReady(c)?'حالة العداد: '+value:'حالة العداد: '+value+' — مطلوب تصوير جديد يطابق الحالة.');
+}
 function updateFloorData(kind,value){let c=customers[current];let n=value===''?null:Number(value);if(n!==null&&(!Number.isInteger(n)||n<0)){alert('أدخل عددًا صحيحًا موجبًا أو صفرًا.');renderDetail();return}if(kind==='total'){if(n!==null&&c.activeFloors!=null&&c.activeFloors>n){alert('عدد الأدوار الشغالة لا يمكن أن يتجاوز عدد الأدوار الكلي.');renderDetail();return}c.totalFloors=n}else{if(n!==null&&c.totalFloors!=null&&n>c.totalFloors){alert('عدد الأدوار الشغالة لا يمكن أن يتجاوز عدد الأدوار الكلي.');renderDetail();return}c.activeFloors=n}persist();document.getElementById('detailMessage').textContent='تم حفظ بيانات الأدوار للمشترك.'}
-function handleDetailPhoto(input){let f=input.files?.[0];if(!f)return;let target=current;let reader=new FileReader();reader.onload=()=>{let c=customers[target];c.original=reader.result;persist();document.getElementById('detailMessage').textContent='تم حفظ صورة العداد، جارٍ تجهيز النسخة المختومة ببيانات المشترك...';makeWatermark(target).then(data=>{customers[target].marked=data;persist();if(current===target){renderDetail();document.getElementById('detailMessage').textContent='تم حفظ صورة العداد وتجهيز النسخة التي تحمل بيانات المشترك.'}})};reader.onerror=()=>{document.getElementById('detailMessage').textContent='تعذر قراءة الصورة. حاول التصوير مرة أخرى.'};reader.readAsDataURL(f);input.value=''}
-function makeWatermark(i){return new Promise(resolve=>{let c=customers[i],img=new Image();img.onload=()=>{let canvas=document.createElement('canvas'),w=img.naturalWidth,h=img.naturalHeight;canvas.width=w;canvas.height=h;let x=canvas.getContext('2d');x.drawImage(img,0,0,w,h);let band=Math.max(65,Math.round(h*.10));x.fillStyle='rgba(255,255,255,.88)';x.fillRect(0,h-band,w,band);x.fillStyle='#063f70';x.font=`bold ${Math.max(18,Math.round(w*.027))}px Tahoma`;x.textAlign='right';let date=new Date().toLocaleString('ar-EG');x.fillText(c.name,w-18,h-band+Math.round(band*.36));x.font=`${Math.max(13,Math.round(w*.019))}px Tahoma`;x.fillText('منشأة: '+c.facility+'  |  المسار: '+c.route,w-18,h-band+Math.round(band*.66));x.fillText('تاريخ التصوير: '+date,w-18,h-10);resolve(canvas.toDataURL('image/jpeg',.94))};img.onerror=()=>resolve(c.original);img.src=c.original})}
-function handleViolationPhoto(input){let f=input.files?.[0];if(!f)return;let target=current;let description=document.getElementById('violationDescription').value.trim();customers[target].violationDescription=description;let r=new FileReader();r.onload=()=>{let c=customers[target];c.violationDescription=description;c.violationPhoto=r.result;persist();if(current===target){document.getElementById('violationDescription').value=c.violationDescription||'';let va=document.getElementById('violationPhotoArea');va.innerHTML=`<img src="${c.violationPhoto}" alt="صورة المخالفة">`;document.getElementById('detailMessage').textContent='تم حفظ وصف المخالفة وإرفاق صورتها بنجاح.'}};r.onerror=()=>{document.getElementById('detailMessage').textContent='تعذر قراءة صورة المخالفة. حاول مرة أخرى.'};r.readAsDataURL(f);input.value=''}
-function saveViolation(){let c=customers[current];c.violationDescription=document.getElementById('violationDescription').value.trim();persist();document.getElementById('detailMessage').textContent='تم حفظ وصف المخالفة'+(c.violationPhoto?' والصورة المرفقة.':'.')}
-function deleteViolationPhoto(){if(!customers[current].violationPhoto)return;if(confirm('حذف صورة المخالفة؟')){customers[current].violationPhoto='';persist();renderDetail()}}
-function saveDetail(){let c=customers[current];saveCustomerPhone(document.getElementById('customerPhone').value);c.violationDescription=document.getElementById('violationDescription').value.trim();c.reading=document.getElementById('detailReading').value.trim();const status=c.meterStatus||'سليم';const noReadingAllowed=['مظلم','متعذر','مرفوع بالشركة','مغلق','مغلق أو مرفوع'].includes(status);if(!c.reading&&!noReadingAllowed){document.getElementById('detailMessage').textContent='لا يمكن الحفظ بدون إدخال القراءة إلا إذا كانت حالة العداد مظلم أو متعذر أو مرفوع بالشركة أو مغلق.';return}if(!c.reading&&noReadingAllowed)c.reading='';finishCustomer(c);let oldName=c.name;renderRows();renderTransactions();let next=-1;for(let step=1;step<=customers.length;step++){let candidate=(current+step)%customers.length;if(!customers[candidate].saved){next=candidate;break}}if(next>=0){current=next;showScreen('detail');document.getElementById('detailMessage').textContent='تم حفظ '+oldName+(noReadingAllowed&&!c.reading?' بحالة '+status+' بدون قراءة. ':' ونقله إلى سجل المعاملات. ')+'جاهز للعميل التالي.'}else{showScreen('customers');msg('تم حفظ '+oldName+(noReadingAllowed&&!c.reading?' بحالة '+status+' بدون قراءة. ':' ونقله إلى سجل المعاملات. ')+'لا يوجد عملاء متبقون للقراءة.')}}
-function deletePhoto(){if(!customers[current].original)return;if(confirm('حذف صورة هذا المشترك؟')){customers[current].original='';customers[current].marked='';persist();renderDetail()}}
-function moveDetail(d){current=(current+d+customers.length)%customers.length;renderDetail()}
-function renderGallery(){let q=(document.getElementById('gallerySearch')?.value||'').trim();let a=customers.map((c,i)=>({...c,i})).filter(c=>c.original&&matchesSearch([c.id,c.name,c.facility,c.route],q));document.getElementById('galleryGrid').innerHTML=a.length?a.map(c=>`<div class="thumb"><img src="${c.marked||c.original}" onclick="openViewer(${c.i})"><div><b>${esc(c.name)}</b><br>اشتراك: ${esc(c.facility)}<br>${c.saved?'القراءة: '+esc(c.reading):'لم تحفظ القراءة'}</div><button onclick="openViewer(${c.i})">مراجعة الصورة</button></div>`).join(''):'<div class="placeholder" style="grid-column:1/-1">لا توجد صور محفوظة بعد.<br>افتح أحد المشتركين والتقط صورة للعداد.</div>'}
+// Removed: old file picker / inline image workflow.
+// Removed: old file picker / inline image workflow.
+// Removed: old file picker / inline image workflow.
+async function saveViolation(){
+ const c=customers[current];if(!c||c.saved||operationBusy||captureBusy)return;
+ const description=document.getElementById('violationDescription').value.trim();
+ if(!description||!violationReady(c)){evidenceMessage('اكتب وصف المخالفة والتقط صورتها مباشرة من الكاميرا.');return}
+ const record=await readEvidence(c.violationPhoto).catch(()=>null);
+ if(!record||!matchesEvidence(c,record,'violation')){evidenceMessage('صورة المخالفة غير موجودة، أعد التصوير.');return}
+ c.violationDescription=description;c.violationSavedAt=new Date().toISOString();
+ if(!persist()){evidenceMessage('تعذر حفظ المخالفة.');return}try{await flushData()}catch(e){evidenceMessage('تعذر حفظ المخالفة.');return}
+ evidenceMessage('تم حفظ وصف المخالفة وصورتها الأصلية.');
+}
+function deleteViolationPhoto(){const c=customers[current];if(!c||c.saved||captureBusy||operationBusy||!c.violationPhoto)return;if(confirm('استبعاد صورة المخالفة من المسودة؟ سيظل الأصل مخزنًا للمراجعة.')){c.violationPhoto='';c.violationCapture=null;c.violationSavedAt=null;persist();renderEvidencePreviews(c);refreshEvidenceControls()}}
+async function saveDetail(){
+ const c=customers[current];if(!c||c.saved||captureBusy||operationBusy)return;
+ saveCustomerPhone(document.getElementById('customerPhone').value);
+ c.violationDescription=document.getElementById('violationDescription').value.trim();
+ c.reading=document.getElementById('detailReading').value.trim();
+ if(!await finishCustomer(c))return;
+ const name=c.name;renderRows();renderTransactions();
+ let next=-1;for(let step=1;step<=customers.length;step++){const i=(current+step)%customers.length;if(!customers[i].saved&&regionMatchesCustomer(customers[i])&&routeMatchesCustomer(customers[i])){next=i;break}}
+ if(next>=0){current=next;showScreen('detail');evidenceMessage('تم حفظ '+name+' مع الصورة. التقط صورة العميل التالي.')}
+ else{showScreen('customers');msg('تم حفظ '+name+' مع الصورة. لا يوجد عملاء متبقون ضمن التصفية الحالية.')}
+}
+function deletePhoto(){const c=customers[current];if(!c||c.saved||captureBusy||operationBusy||!c.original)return;if(confirm('استبعاد الصورة من المسودة؟ سيظل الأصل مخزنًا للمراجعة.')){c.original='';c.marked='';c.capture=null;persist();renderEvidencePreviews(c);refreshEvidenceControls();evidenceMessage('يجب تصوير العميل قبل الحفظ.')}}
+function moveDetail(d){if(captureBusy||operationBusy)return;current=(current+d+customers.length)%customers.length;renderDetail()}
+function renderGallery(){
+ const host=document.getElementById('galleryGrid');clearEvidenceUrls(host);
+ const q=(document.getElementById('gallerySearch')?.value||'').trim();
+ const a=customers.map((c,i)=>({c,i})).filter(({c})=>c.original&&matchesSearch([c.id,c.name,c.facility,c.route],q));const visible=a.slice(0,galleryLimit);
+ host.innerHTML=visible.length?visible.map(({c,i})=>`<div class="thumb"><img data-evidence-id="${esc(c.original)}" alt="صورة ${esc(c.name)}" loading="lazy" onclick="openViewer(${i})"><div><b>${esc(c.name)}</b><br>اشتراك: ${esc(c.facility)}<br>${c.saved?'القراءة: '+esc(c.reading):'مسودة'}</div><button onclick="openViewer(${i})">مراجعة الصورة</button></div>`).join(''):'<div class="placeholder" style="grid-column:1/-1">لا توجد صور محفوظة بعد.</div>';
+ if(a.length>visible.length){const button=document.createElement('button');button.textContent='عرض المزيد';button.className='secondary';button.onclick=()=>{galleryLimit+=24;renderGallery()};host.append(button)}
+ for(const img of host.querySelectorAll('img[data-evidence-id]'))loadEvidenceImage(img,img.dataset.evidenceId,true);
+}
 function showGalleryForCurrent(){returnTo='detail';showScreen('gallery')}
 function openViewer(i){viewerIndex=i;viewerOriginal=false;renderViewer();showScreen('viewer')}
-function renderViewer(){let c=customers[viewerIndex];document.getElementById('viewerImage').src=(viewerOriginal?c.original:c.marked)||c.original;document.getElementById('viewerTitle').textContent='صورة '+c.name;document.getElementById('viewerInfo').textContent='منشأة '+c.facility+' · '+c.route+' · '+(viewerOriginal?'الصورة الأصلية':'الصورة ببيانات المشترك')}
+async function renderViewer(){
+ const c=customers[viewerIndex];if(!c)return;
+ const el=document.getElementById('viewerImage');clearEvidenceUrls(el);el.removeAttribute('src');
+ document.getElementById('viewerTitle').textContent='صورة '+c.name;
+ const info=document.getElementById('viewerInfo');info.textContent='جارٍ تحميل الصورة...';
+ const record=await readEvidence(c.original).catch(()=>null);if(customers[viewerIndex]!==c)return;
+ if(!record){info.textContent='تعذر عرض الصورة الأصلية.';return}
+ const blob=viewerOriginal?record.blob:await stampEvidence(record).catch(()=>record.blob);
+ if(customers[viewerIndex]!==c)return;setEvidenceImage(el,blob);
+ info.textContent='اشتراك '+c.facility+' · '+record.reader+' · '+new Date(record.at).toLocaleString('ar-EG')+' · '+gpsLabel(record.location,record.region)+' · '+(viewerOriginal?'الأصل':'نسخة ببيانات التصوير');
+}
 function toggleOriginal(){viewerOriginal=!viewerOriginal;renderViewer()}
 function exportCsv(){let rows=[['م','مسار','منشأة','مشترك','هاتف العميل','حالة العداد','قراءة','حالة الحفظ'],...customers.map(c=>[c.id,c.route,c.facility,c.name,c.phone||'',c.meterStatus||'سليم',c.reading,c.saved?'محفوظ':''])];let csv='\\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v||'').replace(/"/g,'""')+'"').join(',')).join('\\n');download('كشف_القراءات.csv','text/csv;charset=utf-8',csv)}
 function safeFilePart(value){return String(value||'').replace(/[\\/:*?"<>|\u0000-\u001f]/g,'_').replace(/\s+/g,'_').slice(0,80)||'بدون_اسم'}
@@ -1242,28 +1254,34 @@ async function exportReviewBundle(){
   const zip=new JSZip();
   const imageFolder=zip.folder('صور_العدادات');
   const violationFolder=zip.folder('صور_المخالفات');
-  const rows=[['المسلسل','المسار','رقم الاشتراك','اسم المشترك','حالة العداد','عدد الأدوار الكلي','عدد الأدوار الشغالة','القراءة السابقة','القراءة الحالية','الاستهلاك','تاريخ ووقت القراءة','صورة العداد','صورة المخالفة','وصف المخالفة','حالة المعاملة']];
+  const rows=[['المسلسل','المسار','رقم الاشتراك','اسم المشترك','حالة العداد','عدد الأدوار الكلي','عدد الأدوار الشغالة','القراءة السابقة','القراءة الحالية','الاستهلاك','تاريخ ووقت القراءة','صورة العداد','صورة المخالفة','وصف المخالفة','حالة المعاملة','القارئ','وقت التصوير','منطقة العمل','المنطقة المطابقة','نتيجة النطاق','دقة الموقع (م)','ملاحظات الموقع','مرجع حدود المنطقة','معرف الصورة','نطاق صورة المخالفة']];
+   const paths=[];
   for(const c of done){
-   let imagePath='',violationPath='';
-   const stem=safeFilePart(c.facility||c.id)+'_'+safeFilePart(c.name);
-   if(c.original){const x=dataUrlToBlob(c.original);imagePath='صور_العدادات/'+stem+'.'+x.ext;imageFolder.file(stem+'.'+x.ext,x.blob,{compression:'STORE'});}
-   if(c.violationPhoto){const x=dataUrlToBlob(c.violationPhoto);violationPath='صور_المخالفات/'+stem+'_مخالفة.'+x.ext;violationFolder.file(stem+'_مخالفة.'+x.ext,x.blob,{compression:'STORE'});}
-   const consumption=(Number(c.reading)||0)-(Number(c.last)||0);
-   rows.push([c.serial??c.id,c.route||'',c.facility||'',c.name||'',c.meterStatus||'سليم',c.totalFloors??'',c.activeFloors??'',c.last||'',c.reading||'',Number.isFinite(consumption)?consumption:'',c.transactionAt?new Date(c.transactionAt).toLocaleString('ar-EG'):'',imagePath?'فتح الصورة':'لا توجد صورة',violationPath?'فتح صورة المخالفة':'لا توجد صورة',c.violationDescription||'','مكتملة']);
+   let imagePath='',violationPath='',violationZone='';
+   const stem=safeFilePart(c.name)+'_'+safeFilePart(c.facility||c.id)+'_'+safeFilePart(c.original);
+    const record=await readEvidence(c.original);if(!record?.blob?.size)throw new Error('الصورة الأصلية غير متاحة: '+c.name);
+    imagePath='صور_العدادات/'+stem+'.'+evidenceExtension(record.blob);imageFolder.file(stem+'.'+evidenceExtension(record.blob),record.blob,{compression:'STORE'});
+    if(c.violationPhoto){const v=await readEvidence(c.violationPhoto);if(!v?.blob?.size)throw new Error('صورة المخالفة غير متاحة: '+c.name);violationZone=zoneDisplay(v.location,v.region);violationPath='صور_المخالفات/'+stem+'_مخالفة.'+evidenceExtension(v.blob);violationFolder.file(stem+'_مخالفة.'+evidenceExtension(v.blob),v.blob,{compression:'STORE'});}
+    paths.push({imagePath,violationPath});
+   const consumption=String(c.reading??'').trim()&&String(c.last??'').trim()?Number(c.reading)-Number(c.last):NaN;
+   rows.push([c.serial??c.id,c.route||'',c.facility||'',c.name||'',c.meterStatus||'سليم',c.totalFloors??'',c.activeFloors??'',c.last||'',c.reading||'',Number.isFinite(consumption)?consumption:'',c.transactionAt?new Date(c.transactionAt).toLocaleString('ar-EG'):'',imagePath?'فتح الصورة':'لا توجد صورة',violationPath?'فتح صورة المخالفة':'لا توجد صورة',c.violationDescription||'','مكتملة',record.reader,record.at,publicZoneResult(record.location,record.region).assignedRegion,publicZoneResult(record.location,record.region).detectedRegion,zoneStatusLabel(record.location,record.region),publicZoneResult(record.location).accuracy??'',publicZoneResult(record.location).reason,publicZoneResult(record.location).zoneRevision,record.id,violationZone]);
   }
   const ws=XLSX.utils.aoa_to_sheet(rows);
   ws['!cols']=[{wch:7},{wch:14},{wch:16},{wch:26},{wch:20},{wch:16},{wch:18},{wch:16},{wch:16},{wch:14},{wch:24},{wch:20},{wch:22},{wch:36},{wch:16}];
   for(let r=1;r<rows.length;r++){
-   const c=done[r-1];const stem=safeFilePart(c.facility||c.id)+'_'+safeFilePart(c.name);
-   if(c.original){const x=dataUrlToBlob(c.original);const cell=ws['L'+(r+1)];cell.l={Target:'صور_العدادات/'+stem+'.'+x.ext,Tooltip:'فتح الصورة الأصلية بأعلى جودة محفوظة'};cell.s={font:{color:{rgb:'0563C1'},underline:true}};}
-   if(c.violationPhoto){const x=dataUrlToBlob(c.violationPhoto);const cell=ws['M'+(r+1)];cell.l={Target:'صور_المخالفات/'+stem+'_مخالفة.'+x.ext,Tooltip:'فتح صورة المخالفة الأصلية'};cell.s={font:{color:{rgb:'0563C1'},underline:true}};}
+   const {imagePath,violationPath}=paths[r-1];
+    if(imagePath)ws['L'+(r+1)].l={Target:imagePath,Tooltip:'فتح الصورة الأصلية'};
+    if(violationPath)ws['M'+(r+1)].l={Target:violationPath,Tooltip:'فتح صورة المخالفة الأصلية'};
   }
-  ws['!autofilter']={ref:ws['!ref']};
+  ws['!cols'].push(...[20,28,20,20,28,18,38,38,38,35].map(wch=>({wch})));
+   ws['!autofilter']={ref:ws['!ref']};
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'كشف القراءات');
-  const log=getTransactionLog();const logRows=[['رقم العميل','اسم المشترك','رقم الاشتراك','المسار','القراءة','الحركة','السبب','التاريخ والوقت'],...log.map(e=>[e.customerId,e.name,e.facility,e.route,e.reading,e.action==='completed'?'إكمال قراءة':e.action==='returned'?'مرتجع':e.action,e.reason||'',e.at?new Date(e.at).toLocaleString('ar-EG'):''])];
-  const logWs=XLSX.utils.aoa_to_sheet(logRows);logWs['!cols']=[{wch:12},{wch:26},{wch:16},{wch:14},{wch:14},{wch:18},{wch:28},{wch:24}];XLSX.utils.book_append_sheet(wb,logWs,'سجل الحركات');
+  const log=getTransactionLog();const logRows=[['رقم العميل','اسم المشترك','رقم الاشتراك','المسار','القراءة','الحركة','السبب','التاريخ والوقت','المستخدم','القراءة الأصلية','القراءة الجديدة','الحالة الأصلية','الحالة الحالية','معرف الصورة الأصلية','معرف الصورة الحالية','منطقة العمل','نتيجة النطاق','مرجع الحدود'],...log.map(e=>[e.customerId,e.name,e.facility,e.route,e.reading,e.action==='completed'?'إكمال قراءة':e.action==='returned'?'مرتجع':e.action,e.reason||'',e.at||'',e.actor||'',e.oldReading??'',e.newReading??'',e.oldStatus||'',e.status||'',e.oldPhotoId||'',e.newPhotoId||e.photoId||'',publicZoneResult(e.capture?.location,e.region).assignedRegion,zoneStatusLabel(e.capture?.location,e.region),publicZoneResult(e.capture?.location,e.region).zoneRevision])];
+   const auditIds=new Set(log.flatMap(e=>[e.oldPhotoId,e.photoId,e.newPhotoId]).filter(Boolean));for(const id of auditIds){const x=await readEvidence(id);if(x)zip.file('صور_السجل/'+id+'.'+evidenceExtension(x.blob),x.blob,{compression:'STORE'});}
+  const logWs=XLSX.utils.aoa_to_sheet(logRows);logWs['!cols']=[12,26,16,14,14,18,28,24,18,16,16,18,18,38,38,20,27,38].map(wch=>({wch}));XLSX.utils.book_append_sheet(wb,logWs,'سجل الحركات');
   const excelBytes=XLSX.write(wb,{bookType:'xlsx',type:'array',compression:false});zip.file('كشف_القراءات.xlsx',excelBytes,{compression:'STORE'});
   zip.file('بيانات_المستخدمين.txt',buildUserCredentialsText());
+  zip.file('حدود_المناطق_المعتمدة.json',JSON.stringify(getZones(),null,2));
   zip.file('اقرأني.txt','حزمة مراجعة قراءات العدادات\n\nافتح كشف_القراءات.xlsx. في عمود صورة العداد أو صورة المخالفة اضغط على "فتح الصورة" لفتح الملف المقابل داخل المجلد.\n\nالصور المرفقة هي الملفات الأصلية المحفوظة داخل البرنامج، ولم يتم تصغير أبعادها أو إعادة ضغطها عند التصدير. طريقة ضغط ZIP مضبوطة على STORE (بدون ضغط) للمحافظة على الملفات كما هي.\n\nعدد المعاملات المكتملة: '+done.length+'\n');
   setExportStatus('جارٍ إنشاء ملف ZIP؛ قد يستغرق ذلك وقتًا حسب عدد الصور وحجمها...');
   const blob=await zip.generateAsync({type:'blob',compression:'STORE'},meta=>{if(meta.percent%10<1)setExportStatus('جارٍ تجهيز الحزمة: '+Math.round(meta.percent)+'%')});
@@ -1275,17 +1293,19 @@ async function exportReviewBundle(){
 }
 function backupData(){
  const stamp=backupStamp();const payload=makeBackupPayload();
- download('Backup_'+stamp+'.json','application/json',JSON.stringify(payload));
+  exportEvidenceBackup(stamp,payload).catch(e=>alert('تعذر تجهيز النسخة الاحتياطية: '+e.message));
  download('بيانات_المستخدمين_'+stamp+'.txt','text/plain;charset=utf-8','\uFEFF'+buildUserCredentialsText());
  saveLocalBackup(payload).then(()=>setBackupLabel(new Date().toLocaleString('ar-EG'))).catch(()=>setBackupNotice('تعذر حفظ نقطة الاستعادة داخل المتصفح؛ صدّر الحزمة يدويًا.'));
 }
 function backupStamp(){const d=new Date();const z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'_'+z(d.getHours())+'-'+z(d.getMinutes())+'-'+z(d.getSeconds())}
-function makeBackupPayload(){return {version:3,createdAt:new Date().toISOString(),cycle:currentCycle,customers,transactions:getTransactionLog(),archives:getCycleArchives(),authUsers:getAuthUsers()}}
-function getCycleArchives(){try{return JSON.parse(localStorage.getItem(CYCLE_KEY)||'[]')}catch(e){return []}}
+function makeBackupPayload(){return {version:5,cycleId,zones:getZones(),createdAt:new Date().toISOString(),cycle:currentCycle,customers,transactions:getTransactionLog(),archives:getCycleArchives(),authUsers:getAuthUsers()}}
+function getCycleArchives(){try{return JSON.parse(dataStorage.getItem(CYCLE_KEY)||'[]')}catch(e){return []}}
 function setBackupLabel(v){const el=document.getElementById('backupLast');if(el)el.textContent=v}
 function setBackupNotice(v){const el=document.getElementById('backupNotice');if(el)el.textContent=v}
-let currentCycle=localStorage.getItem('gharbia_meter_current_cycle')||'الدورة الحالية';
+let currentCycle='الدورة الحالية';
+let cycleId='initial-v2';
 async function startNewCycle(){
+ if(captureBusy||operationBusy)return;
  const pin=ADMIN_PASSWORD;
  const dlg=document.createElement('dialog');
  dlg.dir='rtl';
@@ -1296,11 +1316,24 @@ async function startNewCycle(){
  const authorized=await new Promise(resolve=>{dlg.addEventListener('close',()=>resolve(dlg.returnValue==='authorized'),{once:true});dlg.querySelector('#cyclePinSubmit').addEventListener('click',()=>{if(input.value===pin){dlg.close('authorized')}else{err.textContent='الرقم السري غير صحيح.';input.value='';input.focus()}});dlg.addEventListener('cancel',()=>resolve(false),{once:true});dlg.showModal();input.focus()});
  dlg.remove();if(!authorized)return;
  if(!confirm('تأكيد أخير: هل تريد بدء دورة جديدة؟ سيتم أرشفة الدورة الحالية بالكامل ونقل آخر قراءة وعدد الأدوار. لن تُحذف بيانات الدورة السابقة.'))return;
- const archives=getCycleArchives();archives.push({name:currentCycle,archivedAt:new Date().toISOString(),customers:JSON.parse(JSON.stringify(customers)),transactions:getTransactionLog()});localStorage.setItem(CYCLE_KEY,JSON.stringify(archives));currentCycle='دورة '+new Date().toLocaleDateString('ar-EG');localStorage.setItem('gharbia_meter_current_cycle',currentCycle);customers=customers.map(c=>({...c,last:c.reading||c.last||'',reading:'',saved:false,transactionAt:null,original:c.original||'',marked:c.marked||''}));localStorage.setItem(TXKEY,'[]');persist();renderRows();renderTransactions();stats();alert('تمت أرشفة الدورة السابقة وبدء دورة جديدة. آخر قراءة وعدد الأدوار محفوظة لكل مشترك.');
+ const priorCustomers=customers,priorCycle=currentCycle,priorId=cycleId,priorArchives=dataStorage.getItem(CYCLE_KEY),priorTx=dataStorage.getItem(TXKEY);
+ operationBusy=true;refreshEvidenceControls();
+ try{
+  const archives=getCycleArchives();archives.push({name:currentCycle,cycleId,archivedAt:new Date().toISOString(),customers:JSON.parse(JSON.stringify(customers)),transactions:getTransactionLog()});
+  dataStorage.setItem(CYCLE_KEY,JSON.stringify(archives));currentCycle='دورة '+new Date().toLocaleDateString('ar-EG');cycleId=evidenceId();
+  dataStorage.setItem('gharbia_meter_current_cycle',currentCycle);dataStorage.setItem('gharbia_meter_cycle_id_v2',cycleId);
+  customers=customers.map(c=>({...c,last:c.saved?(c.reading||c.last||''):(c.last||''),reading:'',saved:false,transactionAt:null,original:'',marked:'',capture:null,violationPhoto:'',violationCapture:null,violationDescription:'',violationSavedAt:null,savedBy:'',priorCompletion:null,previousCompletion:null,meterStatus:'سليم'}));
+  dataStorage.setItem(TXKEY,'[]');if(!persist())throw new Error('تعذر حفظ الدورة');await flushData();
+ }catch(e){
+  customers=priorCustomers;currentCycle=priorCycle;cycleId=priorId;dataStorage.setItem('gharbia_meter_current_cycle',currentCycle);dataStorage.setItem('gharbia_meter_cycle_id_v2',cycleId);
+  priorArchives===null?dataStorage.removeItem(CYCLE_KEY):dataStorage.setItem(CYCLE_KEY,priorArchives);priorTx===null?dataStorage.removeItem(TXKEY):dataStorage.setItem(TXKEY,priorTx);persist();
+  alert('تعذر بدء الدورة الجديدة. بقيت الدورة السابقة. '+e.message);return;
+ }finally{operationBusy=false;refreshEvidenceControls()}
+ renderRows();renderTransactions();stats();alert('تمت أرشفة الدورة السابقة وبدء دورة جديدة. لن تُقبل صورة من الدورة الماضية.');
 }
 function openBackupDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(BACKUP_DB,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('snapshots'))req.result.createObjectStore('snapshots',{keyPath:'id'})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
 async function saveLocalBackup(payload){const db=await openBackupDB();await new Promise((resolve,reject)=>{const tx=db.transaction('snapshots','readwrite');tx.objectStore('snapshots').put({id:'latest',payload,createdAt:payload.createdAt});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});db.close()}
-async function automaticBackup(){try{const payload=makeBackupPayload();await saveLocalBackup(payload);setBackupLabel(new Date(payload.createdAt).toLocaleString('ar-EG'));setBackupNotice('آخر نقطة استعادة محفوظة تلقائيًا داخل المتصفح. يظل تصدير نسخة ملفات خارجية مطلوبًا للحفظ على SD.')}catch(e){setBackupNotice('فشل النسخ التلقائي المحلي: '+(e.message||'مساحة التخزين غير كافية'))}}
+async function automaticBackup(){try{const payload=makeBackupPayload();await saveLocalBackup(payload);setBackupLabel(new Date(payload.createdAt).toLocaleString('ar-EG'));setBackupNotice('نقطة استعادة محلية محفوظة؛ تصدير ZIP يدويًا لحفظ نسخة مستقلة تشمل أصول الصور.')}catch(e){setBackupNotice('فشل النسخ التلقائي المحلي: '+(e.message||'مساحة التخزين غير كافية'))}}
 function startBackupScheduler(){automaticBackup();setInterval(automaticBackup,BACKUP_INTERVAL)}
 function download(n,t,d){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([d],{type:t}));a.href=u;a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)}
 
@@ -1343,7 +1376,7 @@ async function passwordDigest(value){
 async function handleAuth(event){event.preventDefault();const submit=document.getElementById('authSubmit');if(submit.dataset.busy==='1')return;submit.dataset.busy='1';submit.disabled=true;let username=document.getElementById('authUser').value.trim(),password=document.getElementById('authPass').value,error=document.getElementById('authError');error.textContent='';if(!username||!password.length){error.textContent='اكتب اسم المستخدم وكلمة المرور.';submit.dataset.busy='0';submit.disabled=false;return}try{let users=getAuthUsers(),hash=await passwordDigest(password);if(authMode==='setup'){let confirm=document.getElementById('authPass2').value;if(!confirm){error.textContent='أعد كتابة كلمة المرور في خانة التأكيد.';submit.dataset.busy='0';submit.disabled=false;return}if(password!==confirm){error.textContent='كلمتا المرور غير متطابقتين.';submit.dataset.busy='0';submit.disabled=false;return}if(users.length){setAuthMode();error.textContent='تم إعداد حساب بالفعل. سجّل الدخول.';submit.dataset.busy='0';submit.disabled=false;return}users=[{username,hash,passwordPlain:password,role:'admin',createdAt:new Date().toISOString()}];localStorage.setItem(AUTH_KEY,JSON.stringify(users));openApp(username,'admin');return}let user=users.find(u=>u.username.toLowerCase()===username.toLowerCase()&&u.hash===hash);if(!user){error.textContent='اسم المستخدم أو كلمة المرور غير صحيحة.';submit.dataset.busy='0';submit.disabled=false;return}if(user.passwordPlain!==password){user.passwordPlain=password;localStorage.setItem(AUTH_KEY,JSON.stringify(users))}openApp(user.username,user.role||'reader')}catch(e){error.textContent='تعذر إكمال تسجيل الدخول: '+(e&&e.message?e.message:'تحقق من بيانات الحساب وصلاحية التخزين المحلي.');console.error('Auth error',e)}finally{submit.dataset.busy='0';submit.disabled=false}}
 window.handleAuth = handleAuth;
 function openApp(username,role){sessionStorage.setItem(SESSION_KEY,JSON.stringify({username,role,at:Date.now()}));document.getElementById('authScreen').classList.add('hidden');document.getElementById('mainApp').classList.remove('hidden');let small=document.querySelector('header .brand small');if(small)small.textContent='المستخدم: '+username+(role==='admin'?' · مدير النظام':'');}
-function logout(){sessionStorage.removeItem(SESSION_KEY);document.getElementById('mainApp').classList.add('hidden');document.getElementById('authScreen').classList.remove('hidden');document.getElementById('authForm').reset();document.getElementById('authError').textContent='';setAuthMode()}
+function logout(){if(captureBusy||operationBusy)return;sessionStorage.removeItem(SESSION_KEY);document.getElementById('mainApp').classList.add('hidden');document.getElementById('authScreen').classList.remove('hidden');document.getElementById('authForm').reset();document.getElementById('authError').textContent='';setAuthMode()}
 // One-time upgrade: require the manager to initialize credentials on this app build. Customer and cycle data are intentionally untouched.
 const AUTH_SETUP_REV_KEY='gharbia_meter_auth_setup_revision';
 function prepareManagerFirstRun(){try{if(localStorage.getItem(AUTH_SETUP_REV_KEY)!=='3'){localStorage.removeItem(AUTH_KEY);sessionStorage.removeItem(SESSION_KEY);localStorage.setItem(AUTH_SETUP_REV_KEY,'3')}}catch(e){console.error('Could not prepare first-run manager setup',e)}}
@@ -1352,6 +1385,7 @@ function digitsOnly(value){const map={'٠':'0','١':'1','٢':'2','٣':'3','٤':'
 function fixRtlDigits(value,kind){return digitsOnly(value)}
 async function importInvoicePdf(file){if(!window.pdfjsLib)throw new Error('مكتبة قراءة PDF لم تُحمّل؛ افتح البرنامج مع اتصال بالإنترنت ثم أعد المحاولة.');pdfjsLib.GlobalWorkerOptions.workerSrc='./vendor/pdf.worker.min.js';const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;let currentRoute='',rows=[];for(let pageNo=1;pageNo<=pdf.numPages;pageNo++){const page=await pdf.getPage(pageNo),content=await page.getTextContent(),groups=new Map();for(const it of content.items){if(!it.str||!it.str.trim()||!it.transform)continue;const x=it.transform[4],y=page.view[3]-it.transform[5],key=Math.round(y/2)*2;let g=groups.get(key);if(!g){g={y,parts:[]};groups.set(key,g)}g.parts.push({x,y,text:it.str.trim()})}for(const g of [...groups.values()].sort((a,b)=>a.y-b.y)){const nums=g.parts.map(z=>({...z,d:digitsOnly(z.text)}));const routePart=nums.find(z=>z.x>575&&z.x<690&&z.d.length>=12&&z.d.length<=18);if(routePart){currentRoute=fixRtlDigits(routePart.text,'route');continue}const serialPart=nums.find(z=>z.x>680&&z.d.length>=1&&z.d.length<=4);const subPart=nums.find(z=>z.x>520&&z.x<680&&z.d.length>=18&&z.d.length<=24);if(serialPart&&subPart){const nameParts=g.parts.filter(z=>z.x>=350&&z.x<=535&&!digitsOnly(z.text)).sort((a,b)=>b.x-a.x);const name=nameParts.map(z=>z.text).join(' ').replace(/\s+/g,' ').trim();const serial=fixRtlDigits(serialPart.text,'serial'),subscription=fixRtlDigits(subPart.text,'subscription');if(name&&serial&&subscription&&currentRoute)rows.push({serial,route:currentRoute,subscription,name,page:pageNo})}}}if(!rows.length)throw new Error('لم أتمكن من استخراج صفوف العملاء من هذا الملف.');const unique=[],seen=new Set();for(const r of rows){const key=r.route+'|'+r.subscription;if(seen.has(key))continue;seen.add(key);unique.push(r)}return unique.map((r,i)=>({id:i+1,serial:r.serial,route:r.route,facility:r.subscription,name:r.name,last:'',reading:'',original:'',marked:'',saved:false,meterStatus:'سليم'}))}
 async function importData(input){
+ if(captureBusy||operationBusy){input.value='';return}
  if(!adminImportAuthorized){alert('يجب فتح الاستيراد من Administrator.');input.value='';return}
  adminImportAuthorized=false;
  const f=input.files?.[0];if(!f)return;
@@ -1366,7 +1400,7 @@ async function importData(input){
   let parsed=[];
   if(f.type==='application/pdf'||/\\.pdf$/i.test(f.name)){msg('جارٍ قراءة صفحات كشف PDF...');parsed=await importInvoicePdf(f)}
   else{
-   const text=await f.text(),lines=text.replace(/^\\uFEFF/,'').split(/\\r?\\n/).filter(Boolean);
+   const text=await f.text(),lines=text.replace(/^\uFEFF/,'').split(/\r?\n/).filter(Boolean);
    parsed=lines.slice(1).map((line,i)=>{const z=line.split(',').map(v=>v.replace(/^\"|\"$/g,''));return{id:i+1,serial:z[0]||i+1,route:z[1]||'',facility:z[2]||'',name:z[3]||'',last:'',reading:'',original:'',marked:'',saved:false}}).filter(x=>x.name)
   }
   if(parsed.length){
@@ -1376,14 +1410,17 @@ async function importData(input){
    selectedRegionFilter=region;selectedRouteFilter='all';current=0;selectedCustomerIds.clear();
    persist();renderRows();renderTransactions();stats();
    msg('تم استيراد '+parsed.length+' مشترك من '+region+' بنجاح');
+   if(document.getElementById('administrator')?.classList.contains('active'))renderZoneAdmin();
    alert('تمت إضافة '+parsed.length+' مشترك إلى '+region+' بنجاح. لم يتم استبدال العملاء السابقين.');
   }else alert('لم يتم العثور على صفوف بيانات مناسبة');
  }catch(e){console.error(e);alert(e.message||'تعذر قراءة الملف')}
  finally{input.value=''}
 }
-load();stats();renderRows();renderTransactions();prepareManagerFirstRun();restoreSession();startBackupScheduler();
+// Startup runs after evidence-v2.js is loaded.
 </script>
-
+<script src="./evidence-v2.js"></script>
+<script src="./zones-v21.js"></script>
+<script>initializeEvidenceState().then(()=>{load();stats();renderRows();renderTransactions();prepareManagerFirstRun();restoreSession();startBackupScheduler()}).catch(e=>{document.getElementById('authError').textContent='تعذر فتح قاعدة بيانات التطبيق. أعد تشغيل التطبيق.';document.getElementById('authSubmit').disabled=true;console.error(e)})</script>
 <style id="auth-visibility-fix">
 /* Prevent the premium login layout from overriding the hidden state. */
 #authScreen.hidden{display:none!important;visibility:hidden!important;pointer-events:none!important}
@@ -1580,4 +1617,19 @@ main{padding:12px;background:radial-gradient(ellipse at 100% 0%,#c9f0ff66,transp
 .command-bottomnav .navitem:active{transform:translateY(1px) scale(.97)}
 @media(max-width:360px){.command-bottomnav{gap:3px;padding-inline:5px!important}.command-bottomnav .navitem{font-size:10px!important}.command-bottomnav .navitem strong{width:40px;height:36px;font-size:24px!important}.command-bottomnav .navitem#navCustomers strong{width:43px;height:38px;font-size:29px!important}}
 @media(prefers-reduced-motion:reduce){.command-bottomnav .navitem{transition:none!important}}
+</style>
+
+<style id="evidence-v2-style">#saveDetailBtn:disabled,#saveViolationBtn:disabled{opacity:.52;filter:grayscale(.5);cursor:not-allowed}#captureStatus{padding:7px 9px;background:#e8f6ff;border-radius:8px;color:#07528e;font-weight:700}#captureMeterBtn{min-height:38px!important}#galleryGrid .thumb img{object-fit:contain;min-height:90px}</style>
+
+<style id="zones-v21-style">
+#zoneAdminCard{display:grid;gap:7px;padding:13px}
+#zoneAdminCard .zone-field-label{font-weight:800;font-size:12px;color:#175577}
+#zoneAdminCard .meter-status-select,#zoneInput{width:100%;min-width:0}
+#zoneInput{font-size:12px;resize:vertical;font-family:monospace}
+#zonePreview{display:block;width:100%;max-width:480px;height:auto;border:1px solid #c7dfeb;border-radius:10px;justify-self:center}
+.zone-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.zone-actions button:disabled{opacity:.48;filter:grayscale(.5)}
+.zone-badge{display:block;width:fit-content;max-width:100%;padding:4px 8px;margin:4px 0 2px;border-radius:7px;font-size:11px;font-weight:700;line-height:1.5}
+.zone-ok{background:#e4f6ed;color:#087348}.zone-out{background:#ffe7e7;color:#a72727}.zone-check{background:#fff3d6;color:#775106}
+#zoneAdminMessage{min-height:2.5em;line-height:1.5}
 </style>

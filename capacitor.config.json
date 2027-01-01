@@ -1,6 +1,6 @@
 {
-  "appId": "com.sharks20001cell.qarealadad",
-  "appName": "قارئ العداد",
+  "appId": "com.sharks20001cell.qarealadad.v2",
+  "appName": "قارئ العداد 2",
   "webDir": "www",
   "bundledWebRuntime": false,
   "plugins": {
