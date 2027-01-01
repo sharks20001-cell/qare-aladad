@@ -852,7 +852,7 @@ main>.screen .card{position:relative;z-index:1;}
  <div class="route-filter"><label for="regionFilter">المنطقة</label><select id="regionFilter" onchange="selectedRegionFilter=this.value;selectedRouteFilter='all';customerVisibleCount=20;document.querySelector('#customers .tablewrap')?.scrollTo({top:0});renderRows()"><option value="all">كل المناطق</option></select></div>
  <div class="route-filter"><label for="routeFilter">المسار</label><select id="routeFilter" onchange="selectedRouteFilter=this.value;customerVisibleCount=20;document.querySelector('#customers .tablewrap')?.scrollTo({top:0});renderRows()"><option value="all">كل المسارات</option></select></div>
  <div class="bulkbar"><button class="bulk-select" onclick="selectAllInCurrentRegion()">تحديد كل العملاء</button><button class="bulk-select" onclick="toggleVisibleSelection(true)">تحديد الظاهر</button><button class="bulk-select" onclick="toggleVisibleSelection(false)">إلغاء التحديد</button><button class="bulk-delete" onclick="deleteSelectedCustomers()">🗑 حذف المحدد</button><span class="selected-count" id="selectedCount">المحدد: 0</span></div>
- <div class="card" style="padding:7px"><div class="tablewrap"><table><thead><tr><th>✓</th><th>م</th><th>مسار</th><th>منشأة</th><th>مشترك</th><th>قراءة</th><th>📷</th><th>حفظ</th><th>حذف</th></tr></thead><tbody id="customerRows"></tbody></table></div><div class="pager"><span id="customerPageInfo">يتم عرض أول 20 مشتركًا</span><span>اسحب لأسفل لعرض المزيد تلقائيًا</span></div><div class="notice" id="message">حدد عميلًا أو أكثر ثم اضغط حذف المحدد.</div></div>
+ <div class="card customer-table-card" style="padding:7px"><p class="customer-scroll-hint">اسحب الجدول يمينًا ويسارًا لعرض باقي الخانات.</p><div class="tablewrap" tabindex="0" aria-label="جدول العملاء"><table><colgroup><col class="col-selection"><col class="col-serial"><col class="col-route"><col class="col-facility"><col class="col-name"><col class="col-reading"><col class="col-camera"><col class="col-save"><col class="col-delete"></colgroup><thead><tr><th>✓</th><th>م</th><th>مسار</th><th>منشأة</th><th>مشترك</th><th>قراءة</th><th>📷</th><th>حفظ</th><th>حذف</th></tr></thead><tbody id="customerRows"></tbody></table></div><div class="pager"><span id="customerPageInfo">يتم عرض أول 20 مشتركًا</span><span>اسحب لأسفل لعرض المزيد تلقائيًا</span></div><div class="notice" id="message">حدد عميلًا أو أكثر ثم اضغط حذف المحدد.</div></div>
  <div class="card"><div class="cardtitle">الصور المحفوظة</div><button class="action a-purple" style="width:100%;min-height:auto" onclick="showScreen('gallery')">▧ مراجعة صور المشتركين</button></div>
 </section>
 <section class="screen" id="transactions">
@@ -1603,4 +1603,30 @@ main{padding:12px;background:radial-gradient(ellipse at 100% 0%,#c9f0ff66,transp
 .zone-badge{display:block;width:fit-content;max-width:100%;padding:4px 8px;margin:4px 0 2px;border-radius:7px;font-size:11px;font-weight:700;line-height:1.5}
 .zone-ok{background:#e4f6ed;color:#087348}.zone-out{background:#ffe7e7;color:#a72727}.zone-check{background:#fff3d6;color:#775106}
 #zoneAdminMessage{min-height:2.5em;line-height:1.5}
+</style>
+
+<style id="customer-table-layout-v221">
+/* Keep the existing nine-column list and its event handlers. Never squeeze
+   inputs/buttons into equal-width columns on Android. Scroll the list only. */
+#customers .customer-table-card{min-width:0;max-width:100%;margin-inline:0}
+#customers .customer-scroll-hint{margin:0 2px 7px;color:#48677b;font-size:11px;line-height:1.5}
+#customers .tablewrap{width:100%;max-width:100%;overflow:auto;max-height:min(65dvh,620px);overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#customers table{width:100%;min-width:586px;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:12px}
+#customers .col-selection{width:32px}
+#customers .col-serial{width:48px}
+#customers .col-route{width:48px}
+#customers .col-facility{width:86px}
+#customers .col-name{width:134px}
+#customers .col-reading{width:82px}
+#customers .col-camera{width:50px}
+#customers .col-save,#customers .col-delete{width:53px}
+#customers th,#customers td{padding:7px 4px;text-align:center;vertical-align:middle;white-space:nowrap;overflow-wrap:normal;line-height:1.4}
+#customers th{position:sticky;top:0;z-index:2;padding-block:10px}
+#customers td:nth-child(2),#customers td:nth-child(3),#customers td:nth-child(4){white-space:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#customers td.name{width:auto;min-width:0;max-width:none;text-align:right;white-space:normal;overflow-wrap:anywhere;word-break:normal;line-height:1.5;cursor:pointer;color:#07528e}
+#customers .reading{display:block;width:100%;min-width:0;max-width:100%;height:40px;font-size:13px;padding:5px 2px}
+#customers .cam,#customers .save,#customers .delete-customer{display:inline-flex;align-items:center;justify-content:center;width:100%;max-width:100%;min-width:0;height:40px;padding:4px 1px;white-space:nowrap;font-size:12px}
+#customers .cam{font-size:18px}
+#customers .selectbox{width:19px;height:19px;margin:0;vertical-align:middle}
+#customers .bulkbar button{min-height:36px}
 </style>
