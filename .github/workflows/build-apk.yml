@@ -1,4 +1,3 @@
-s = p.read_text()
 name: Build Qare Aladad APK
 
 on:
