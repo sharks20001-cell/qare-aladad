@@ -76,9 +76,7 @@ jobs:
                   targetCompatibility = JavaVersion.VERSION_17
               }
           }
-          tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
-              kotlinOptions { jvmTarget = "17" }
-          }
+
           '''
           else:
               block = '''
@@ -88,9 +86,7 @@ jobs:
                   targetCompatibility JavaVersion.VERSION_17
               }
           }
-          tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
-              kotlinOptions { jvmTarget = '17' }
-          }
+
           '''
           if 'sourceCompatibility JavaVersion.VERSION_17' not in s and 'sourceCompatibility = JavaVersion.VERSION_17' not in s:
               s += '\n' + block
