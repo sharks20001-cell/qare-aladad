@@ -1,12 +1,14 @@
 {
   "name": "qare-aladad",
-  "version": "2.2.1",
+  "version": "2.3.1",
   "private": true,
   "description": "منظومة قارئ العداد - شركة مياه الشرب والصرف الصحي بالغربية",
   "scripts": {
     "copy:vendor": "node scripts/copy-vendor.js",
     "build": "npm run copy:vendor",
-    "cap:sync": "npx cap sync android"
+    "cap:sync": "npx cap sync android",
+    "test": "node tests/preflight-test.cjs && node tests/evidence-logic-test.cjs && node tests/zone-logic-test.cjs && node tests/access-contract-test.cjs && node tests/recovery-test.cjs && node tests/continuity-test.cjs",
+    "test:browser": "node tests/auth-browser-test.cjs && node tests/customer-layout-test.cjs && node tests/evidence-browser-test.cjs && node tests/recovery-browser-test.cjs"
   },
   "dependencies": {
     "@capacitor/android": "6.2.1",
@@ -22,6 +24,7 @@
   },
   "devDependencies": {
     "@capacitor/assets": "3.0.5",
-    "@capacitor/cli": "6.2.1"
+    "@capacitor/cli": "6.2.1",
+    "playwright": "1.62.1"
   }
 }

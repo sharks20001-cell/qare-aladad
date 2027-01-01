@@ -7,7 +7,7 @@ const assert=require('node:assert/strict');
   for(const width of [320,360,393,412,600]){
    const page=await browser.newPage({viewport:{width,height:852},isMobile:true,hasTouch:true});
    await page.goto('http://127.0.0.1:8432/index.html');
-   await page.waitForFunction(()=>typeof dataStorage!=='undefined'&&typeof openApp==='function');
+   await page.waitForFunction(()=>window.qareReady===true);
    await page.evaluate(()=>{
     sessionStorage.setItem(SESSION_KEY,JSON.stringify({username:'test-manager',role:'admin'}));
     openApp('test-manager','admin');

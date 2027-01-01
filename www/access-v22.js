@@ -31,8 +31,8 @@ async function setupAccessProfile(){
  if(!zoneAdminActive()||captureBusy||operationBusy)return;
  if(accessProfile()){alert('هوية القارئ ثابتة لهذا التثبيت حتى لا تختلط البيانات. عند تغيير القارئ احتفظ بالحزم ثم جهز جهازًا منفصلًا.');return}
  if(!requireAdminPassword('تعريف القارئ'))return;
- const branch=prompt('كود الفرع الموحد (بالإنجليزية):','TANTA');if(branch===null)return;
- const code=prompt('كود القارئ الوظيفي الموحد (مثال R001):');if(code===null)return;
+ const branch=prompt('كود الفرع الموحد (أرقام أو حروف إنجليزية):','1');if(branch===null)return;
+ const code=prompt('كود القارئ الوظيفي الموحد (مثال 1000):');if(code===null)return;
  const name=prompt('اسم القارئ بالكامل:');if(name===null)return;
  const p={branchCode:accessCode(branch),readerCode:accessCode(code),readerName:accessString(name)};
  if(!validAccessCode(p.branchCode)||!validAccessCode(p.readerCode)||!p.readerName||p.readerName.length>100){alert('أدخل كودًا صحيحًا بالإنجليزية واسمًا واضحًا.');return}
@@ -67,25 +67,28 @@ function accessReadingReview(e){
 function accessEvents(a,profile,device,code){
  const bySub=new Map(a.customers.map(c=>[accessSubscription(c.facility),c]));
  const events=(a.transactions||[]).map((e,i)=>{
+  if(e.accessRestoredEvent)return {...e.accessRestoredEvent,restored:true};
   const sub=accessSubscription(e.facility),c=bySub.get(sub),legacy=!e.eventId;
   return {eventId:e.eventId||device+'-'+a.cycleId+'-'+(i+1),sequence:i+1,localCycleId:a.cycleId,cycleCode:code,deviceId:device,branchCode:profile.branchCode,readerCode:profile.readerCode,readerName:profile.readerName,customerKey:accessCustomerKey(profile.branchCode,sub),subscription:sub,serial:accessString(e.serial??c?.serial),route:accessString(e.route),region:accessString(e.region),customerName:accessString(e.name),action:e.action,eventAt:accessString(e.at),actor:accessString(e.actor),reason:accessString(e.reason),previousReading:accessString(e.previousReading),oldReading:accessString(e.oldReading),reading:accessString(e.newReading??e.reading),status:accessString(e.status),oldStatus:accessString(e.oldStatus),phone:accessString(e.phone),totalFloors:e.totalFloors??null,activeFloors:e.activeFloors??null,photoId:accessString(e.newPhotoId||e.photoId),oldPhotoId:accessString(e.oldPhotoId),violationPhotoId:accessString(e.violationPhotoId),violationDescription:accessString(e.violationDescription),violationSavedAt:accessString(e.violationSavedAt),legacy,sourceCompleteness:legacy?'legacy_partial':'recorded'};
  });
  // A saved pre-ledger customer may only exist as a snapshot. Never drop it.
+ const completedKeys=new Set(events.filter(e=>e.action==='completed').map(e=>JSON.stringify([e.subscription,e.photoId])));
  for(const c of a.customers){
-  if(c.saved&&!events.some(e=>e.action==='completed'&&e.subscription===accessSubscription(c.facility)&&e.photoId===accessString(c.original))){
+  if(c.saved&&!completedKeys.has(JSON.stringify([accessSubscription(c.facility),accessString(c.original)]))){
    const sub=accessSubscription(c.facility);
    events.push({eventId:device+'-'+a.cycleId+'-legacy-completed-'+(c.original||sub),sequence:0,localCycleId:a.cycleId,cycleCode:code,deviceId:device,branchCode:profile.branchCode,readerCode:profile.readerCode,readerName:profile.readerName,customerKey:accessCustomerKey(profile.branchCode,sub),subscription:sub,serial:accessString(c.serial),route:accessString(c.route),region:accessString(c.region),customerName:accessString(c.name),action:'completed',eventAt:accessString(c.transactionAt),actor:accessString(c.savedBy||c.capture?.reader),reason:'legacy snapshot',previousReading:accessString(c.last),oldReading:'',reading:accessString(c.reading),status:accessString(c.meterStatus),oldStatus:'',phone:accessString(c.phone),totalFloors:c.totalFloors??null,activeFloors:c.activeFloors??null,photoId:accessString(c.original),oldPhotoId:'',violationPhotoId:accessString(c.violationPhoto),violationDescription:accessString(c.violationDescription),violationSavedAt:accessString(c.violationSavedAt),legacy:true,sourceCompleteness:'legacy_partial'});
   }
  }
  // Version 2.1 did not log separately saved violations. Export those still
  // present as explicit legacy snapshots, not fabricated original events.
+ const violationIds=new Set(events.map(e=>e.violationPhotoId).filter(Boolean));
  for(const c of a.customers){
-  if(c.violationSavedAt&&c.violationPhoto&&!events.some(e=>e.violationPhotoId===c.violationPhoto)){
+  if(c.violationSavedAt&&c.violationPhoto&&!violationIds.has(c.violationPhoto)){
    const sub=accessSubscription(c.facility);
    events.push({eventId:device+'-'+a.cycleId+'-legacy-violation-'+c.violationPhoto,sequence:0,localCycleId:a.cycleId,cycleCode:code,deviceId:device,branchCode:profile.branchCode,readerCode:profile.readerCode,readerName:profile.readerName,customerKey:accessCustomerKey(profile.branchCode,sub),subscription:sub,serial:accessString(c.serial),route:accessString(c.route),region:accessString(c.region),customerName:accessString(c.name),action:'violation',eventAt:accessString(c.violationSavedAt),actor:accessString(c.violationCapture?.reader),reason:'legacy snapshot',previousReading:'',oldReading:'',reading:'',status:accessString(c.meterStatus),oldStatus:'',phone:'',totalFloors:null,activeFloors:null,photoId:'',oldPhotoId:'',violationPhotoId:c.violationPhoto,violationDescription:accessString(c.violationDescription),violationSavedAt:c.violationSavedAt,legacy:true,sourceCompleteness:'legacy_partial'});
   }
  }
- return events.map(e=>({...e,...accessReadingReview(e)}));
+ return events.map(e=>e.restored?e:({...e,...accessReadingReview(e)}));
 }
 function accessRoster(a,p,device,code){return a.customers.map(c=>({customerKey:accessCustomerKey(p.branchCode,c.facility),branchCode:p.branchCode,readerCode:p.readerCode,deviceId:device,cycleCode:code,localCycleId:a.cycleId,subscription:accessSubscription(c.facility),serial:accessString(c.serial??c.id),route:accessString(c.route),routeShort:shortRoute(c.route),region:accessString(c.region),customerName:accessString(c.name),phone:accessString(c.phone),totalFloors:c.totalFloors??null,activeFloors:c.activeFloors??null,previousReading:accessString(c.last)}))}
 function accessIds(e){return [...new Set([e.photoId,e.oldPhotoId,e.violationPhotoId].filter(Boolean))]}
@@ -97,9 +100,9 @@ function accessPhotoPath(r,e){
 async function accessSHA(blob){const a=await crypto.subtle.digest('SHA-256',await blob.arrayBuffer());return Array.from(new Uint8Array(a),x=>x.toString(16).padStart(2,'0')).join('')}
 const ACCESS_FIELDS={
  Customers:['customerKey','branchCode','readerCode','deviceId','cycleCode','localCycleId','subscription','serial','route','routeShort','region','customerName','phone','totalFloors','activeFloors','previousReading'],
- Events:['eventId','sequence','localCycleId','cycleCode','deviceId','branchCode','readerCode','readerName','customerKey','subscription','serial','route','region','customerName','action','eventAt','actor','reason','previousReading','oldReading','reading','status','oldStatus','phone','totalFloors','activeFloors','photoId','oldPhotoId','violationPhotoId','violationDescription','violationSavedAt','legacy','sourceCompleteness','consumption','readingReview','photoPath','oldPhotoPath','violationPhotoPath'],
+ Events:['eventId','sequence','localCycleId','cycleCode','deviceId','branchCode','readerCode','readerName','customerKey','subscription','serial','route','region','customerName','action','eventAt','actor','reason','previousReading','oldReading','reading','status','oldStatus','phone','totalFloors','activeFloors','photoId','oldPhotoId','violationPhotoId','violationDescription','violationSavedAt','legacy','sourceCompleteness','restored','consumption','readingReview','photoPath','oldPhotoPath','violationPhotoPath'],
  Photos:['photoId','customerKey','subscription','serial','route','region','customerName','kind','capturedAt','capturedBy','captureStatus','source','zoneStatus','assignedRegion','detectedRegion','accuracy','zoneRevision','zoneReason','path','sha256','byteSize','mime','availability'],
- Package:['schemaVersion','packageId','branchCode','readerCode','readerName','deviceId','cycleCode','localCycleId','createdAt','batchGroupId','selectionDate','selectionMode','selectionStart','selectionEnd','selectionTotal','part','eventCount','customerCount','photoCount','missingPhotoCount','completeExport','appVersion']
+ Package:['schemaVersion','packageId','branchCode','readerCode','readerName','deviceId','cycleCode','localCycleId','createdAt','batchGroupId','selectionDate','selectionMode','selectionStart','selectionEnd','selectionTotal','part','eventCount','customerCount','photoCount','missingPhotoCount','completeExport','appVersion','testOnly']
 };
 function accessSheet(wb,name,rows){
  const fields=ACCESS_FIELDS[name],ws=XLSX.utils.aoa_to_sheet([fields,...rows.map(r=>fields.map(f=>r[f]??''))]);
@@ -130,6 +133,7 @@ function accessArabicReview(wb,events,photos){
 }
 async function accessBuildPart(a,events,start,p,device,code,part,selection={}){
  const zip=new JSZip(),photos=[],map=new Map(),chosen=[];let bytes=0,index=start;
+ const archived=typeof accessArchivedPhotos==='function'?accessArchivedPhotos():{};
  for(;index<events.length&&chosen.length<ACCESS_MAX_EVENTS;index++){
   const e=events[index],newPhotos=[];let added=0;
   for(const id of accessIds(e)){
@@ -142,15 +146,20 @@ async function accessBuildPart(a,events,start,p,device,code,part,selection={}){
   if(added>ACCESS_MAX_BYTES)throw Error('صور معاملة واحدة تتجاوز الحد الآمن للحزمة: '+e.subscription+'؛ احتفظ بالنسخة الأصلية وراجع الإدارة.');
   for(const {id,record:r} of newPhotos){
    const found=!!r?.blob?.size,path=found?accessPhotoPath(r,e):'';
+   const prior=Object.prototype.hasOwnProperty.call(archived,id)?archived[id]:null;
    const z=publicZoneResult(r?.location,r?.region||e.region);
    const row={photoId:id,customerKey:e.customerKey,subscription:e.subscription,serial:accessString(r?.serial||e.serial),route:accessString(r?.route||e.route),region:accessString(r?.region||e.region),customerName:accessString(r?.name||e.customerName),kind:accessString(r?.kind),capturedAt:accessString(r?.at),capturedBy:accessString(r?.reader),captureStatus:accessString(r?.status),source:accessString(r?.source),zoneStatus:z.status,assignedRegion:z.assignedRegion,detectedRegion:z.detectedRegion,accuracy:z.accuracy,zoneRevision:z.zoneRevision,zoneReason:z.reason,path,sha256:found?await accessSHA(r.blob):'',byteSize:found?r.blob.size:0,mime:found?r.blob.type:'',availability:found?'present':'missing'};
+   if(prior){
+    Object.assign(row,prior,{path,availability:found?'present':prior.availability});
+    if(found&&await accessSHA(r.blob)!==prior.sha256)throw Error('بصمة صورة مستعادة غير مطابقة: '+id);
+   }
    if(found){zip.file(path,new Uint8Array(await r.blob.arrayBuffer()),{compression:'STORE'});bytes+=r.blob.size}
    photos.push(row);map.set(id,row);
   }
   chosen.push({...e,photoPath:map.get(e.photoId)?.path||'',oldPhotoPath:map.get(e.oldPhotoId)?.path||'',violationPhotoPath:map.get(e.violationPhotoId)?.path||''});
  }
  const roster=accessRoster(a,p,device,code);const keys=new Set();for(const c of roster){if(!c.subscription||keys.has(c.customerKey))throw Error('رقم اشتراك فارغ أو مكرر في الكشف السابق: '+c.subscription+'؛ راجع الإدارة ولا تدمج البيانات تلقائيًا.');keys.add(c.customerKey)}
- const meta={schemaVersion:1,packageId:evidenceId(),branchCode:p.branchCode,readerCode:p.readerCode,readerName:p.readerName,deviceId:device,cycleCode:code,localCycleId:a.cycleId,createdAt:new Date().toISOString(),batchGroupId:selection.groupId||'',selectionDate:selection.date||'',selectionMode:selection.pendingOnly?'unconfirmed':'all',selectionStart:start,selectionEnd:index,selectionTotal:events.length,part,eventCount:chosen.length,customerCount:roster.length,photoCount:photos.length,missingPhotoCount:photos.filter(x=>x.availability==='missing').length,completeExport:index>=events.length,appVersion:'2.2.0'};
+ const meta={schemaVersion:1,packageId:evidenceId(),branchCode:p.branchCode,readerCode:p.readerCode,readerName:p.readerName,deviceId:device,cycleCode:code,localCycleId:a.cycleId,createdAt:new Date().toISOString(),batchGroupId:selection.groupId||'',selectionDate:selection.date||'',selectionMode:selection.pendingOnly?'unconfirmed':'all',selectionStart:start,selectionEnd:index,selectionTotal:events.length,part,eventCount:chosen.length,customerCount:roster.length,photoCount:photos.length,missingPhotoCount:photos.filter(x=>x.availability==='missing').length,completeExport:index>=events.length,appVersion:'2.3.1',testOnly:typeof ACCESS_RECOVERY_HISTORY!=='undefined'&&accessJSON(ACCESS_RECOVERY_HISTORY,null)?.testOnly===true};
  const wb=XLSX.utils.book_new();
  accessSheet(wb,'Package',[meta]);accessSheet(wb,'Customers',roster);accessSheet(wb,'Events',chosen);accessSheet(wb,'Photos',photos);accessArabicReview(wb,chosen,photos);
  zip.file('access.xlsx',XLSX.write(wb,{bookType:'xlsx',type:'array',compression:true}));
@@ -159,7 +168,7 @@ async function accessBuildPart(a,events,start,p,device,code,part,selection={}){
  zip.file('exchange.json',JSON.stringify({package:meta,customers:roster,events:chosen,photos}));
  for(const [name,rows] of Object.entries({Package:[meta],Customers:roster,Events:chosen,Photos:photos}))zip.file('staging/'+name+'.csv',accessCSV(name,rows));
  zip.file('staging/fields.json',JSON.stringify(ACCESS_FIELDS));
- zip.file('README_AR.txt','حزمة تسليم Access v1. فك الضغط بالكامل. افتح access.xlsx. لا تستورد الصور داخل Access؛ احتفظ بالمسارات النسبية. الملف exchange.json مطابق للبيانات. لا تُعتبر الحزمة مستلمة إلا بعد تأكيد الإدارة. توجد نسخ CSV UTF-8 في staging للاستيراد الصريح، وليس لفتح أرقام الاشتراكات الطويلة في Excel. لا تحتوي على كلمات مرور. الصور المفقودة معلّمة للمراجعة.');
+ zip.file('README_AR.txt','حزمة تسليم Access v1. فك الضغط بالكامل. افتح access.xlsx. لا تستورد الصور داخل Access؛ احتفظ بالمسارات النسبية. الملف exchange.json مطابق للبيانات. لا تُعتبر الحزمة مستلمة إلا بعد تأكيد الإدارة. توجد نسخ CSV UTF-8 في staging للاستيراد الصريح، وليس لفتح أرقام الاشتراكات الطويلة في Excel. لا تحتوي على كلمات مرور. الصور المفقودة معلّمة للمراجعة. archived تعني أن الأصل محفوظ في Access، وليس مفقودًا؛ تحقق من البصمة في الأرشيف.');
  const blob=new Blob([await zip.generateAsync({type:'uint8array',compression:'STORE'})],{type:'application/zip'});
  return {blob,meta,next:index,events:chosen};
 }
@@ -178,7 +187,7 @@ async function accessShare(blob,fileName){
  const native=nativePlugins();
  if(!native){download(fileName,'application/zip',blob);return 'download'}
  const fs=native.Filesystem,share=native.Share;
- if(!fs?.writeFile||!fs?.appendFile||!fs?.getUri||!share?.share)throw Error('إضافة حفظ ومشاركة Android غير متاحة في هذه النسخة.');
+ if(!fs?.writeFile||!fs?.appendFile)throw Error('إضافة حفظ ومشاركة Android غير متاحة في هذه النسخة.');
  // Chunked writes avoid transferring an entire large Base64 ZIP through the bridge.
  const path=fileName,chunk=192*1024;
  // Clear obsolete exchange cache files, not original photos/state. Never erase
@@ -191,6 +200,24 @@ async function accessShare(blob,fileName){
    const call={path,directory:'CACHE',data:btoa(binary)};
    if(offset===0)await fs.writeFile(call);else await fs.appendFile(call);
   }
+  // Expose a finished package to MTP/USB without requiring a share-sheet
+  // save. A partial copy never has the .zip extension. If scoped storage
+  // denies Documents access, preserve the existing share workflow.
+  if(fs.mkdir&&fs.copy&&fs.stat&&fs.rename){
+   const dir='QareAladad/Outbox',dest=dir+'/'+fileName,partial=dest+'.partial';
+   try{
+    try{await fs.mkdir({path:dir,directory:'DOCUMENTS',recursive:true})}catch(_){}
+    await fs.copy({from:path,directory:'CACHE',to:partial,toDirectory:'DOCUMENTS'});
+    const staged=await fs.stat({path:partial,directory:'DOCUMENTS'});
+    if(Number(staged.size)!==blob.size)throw Error('حجم ملف التصدير غير مطابق.');
+    await fs.rename({from:partial,directory:'DOCUMENTS',to:dest,toDirectory:'DOCUMENTS'});
+    const final=await fs.stat({path:dest,directory:'DOCUMENTS'});
+    if(Number(final.size)!==blob.size)throw Error('تعذر التحقق من الملف النهائي.');
+    try{await fs.deleteFile({path,directory:'CACHE'})}catch(_){}
+    return 'usb';
+   }catch(e){console.warn('Documents outbox unavailable; use share',e);try{await fs.deleteFile({path:partial,directory:'DOCUMENTS'})}catch(_){}}
+  }
+  if(!fs.getUri||!share?.share)throw Error('المشاركة غير متاحة؛ لم يُؤكد حفظ الملف.');
   const {uri}=await fs.getUri({path,directory:'CACHE'});
   await share.share({title:'تسليم قراءات العدادات',files:[uri],dialogTitle:'احفظ أو شارك حزمة القراءات مع الإدارة'});
   return 'shared';
@@ -215,10 +242,10 @@ async function accessExportNext(){
   const result=await accessBuildPart(plan.a,plan.events,plan.index,p,device,code,plan.part,plan);
   const filename='Access_'+p.branchCode+'_'+p.readerCode+'_'+code+'_P'+plan.part+'_'+result.meta.packageId+'.zip';
   await accessRememberPackage(result);
-  await accessShare(result.blob,filename);
+  const destination=await accessShare(result.blob,filename);
   plan.index=result.next;plan.part++;
   const remaining=plan.events.length-plan.index;
-  accessStatus('تم تجهيز '+result.meta.eventCount+' حركة و'+result.meta.photoCount+' صورة'+(result.meta.missingPhotoCount?' — مفقود '+result.meta.missingPhotoCount+' للمراجعة':'')+'. '+(remaining?'المتبقي '+remaining+' حركة؛ اضغط تصدير الجزء التالي.':'انتهت أجزاء الاختيار. تأكد من وصولها للإدارة.')+' لا يُحذف شيء من الهاتف.');
+  accessStatus((destination==='usb'?'تم الحفظ في مجلد التسليم بالكابل Documents/QareAladad/Outbox. ':destination==='shared'?'تحقق من حفظ الملف عبر المشاركة. ':'تم تجهيز ملف التنزيل. ')+'تم تجهيز '+result.meta.eventCount+' حركة و'+result.meta.photoCount+' صورة'+(result.meta.missingPhotoCount?' — مفقود '+result.meta.missingPhotoCount+' للمراجعة':'')+'. '+(remaining?'المتبقي '+remaining+' حركة؛ اضغط تصدير الجزء التالي.':'انتهت أجزاء الاختيار. تأكد من وصولها للإدارة.')+' لا يُحذف شيء من الهاتف.');
   if(!remaining)accessPlan=null;
  }catch(e){console.error(e);accessStatus('تعذر التصدير: '+(e.message||e));alert('لم يتم تأكيد تسليم الحزمة. '+(e.message||e))}
  finally{operationBusy=false;btn.disabled=false;sel.disabled=false;dt.disabled=false;document.getElementById('accessPendingOnly').disabled=false}
@@ -289,11 +316,16 @@ async function accessRememberPackage(result){
 }
 function accessReceiptStats(){
  const el=document.getElementById('accessReceiptStatus');if(!el)return;
- const p=accessProfile(),code=accessCodes()[cycleId],a=accessFindCycle(cycleId);
+ const p=accessProfile(),code=accessCodes()[cycleId],a={cycleId,name:currentCycle,customers,transactions:getTransactionLog()};
  if(!p||!code||!a){el.textContent='لم يتم إعداد القارئ والدورة.';return}
  const receipts=accessReceipts(),events=accessEvents(a,p,accessDevice(),code);
  const confirmed=events.filter(e=>receipts[e.eventId]).length;
- el.textContent='الدورة الحالية: '+confirmed+' حركة مؤكدة الاستلام من أصل '+events.length+' · '+(events.length-confirmed)+' غير مؤكدة.';
+ const lastByCustomer=new Map();for(const e of events)if(e.action==='completed'||e.action==='returned')lastByCustomer.set(e.customerKey,e);
+ const done=a.customers.filter(c=>c.saved),received=done.filter(c=>{const e=lastByCustomer.get(accessCustomerKey(p.branchCode,c.facility));return e?.action==='completed'&&!!receipts[e.eventId]}).length;
+ const last=events.reduce((v,e)=>{const d=receipts[e.eventId]?.confirmedAt||'';return d>v?d:v},'');
+ const fmt=last&&Number.isFinite(Date.parse(last))?new Date(last).toLocaleString('ar-EG',{timeZone:'Africa/Cairo'}):'لا يوجد تأكيد بعد';
+ el.textContent='آخر تأكيد استلام: '+fmt+' | عدادات مؤكدة: '+received+' | قراءات محفوظة غير مؤكدة: '+(done.length-received)+' | متبقي للقراءة: '+(a.customers.length-done.length)+' | حركات غير مؤكدة: '+(events.length-confirmed);
+ const h=typeof ACCESS_RECOVERY_HISTORY!=='undefined'?accessJSON(ACCESS_RECOVERY_HISTORY,null):null;if(h?.testOnly)el.textContent+=' — بيانات اختبار فقط.';
 }
 function accessValidateReceipt(receipt,handoffs,device){
  if(receipt?.schemaVersion!==1||!validAccessCode(receipt.branchCode)||!validAccessCode(receipt.readerCode)||receipt.deviceId!==device||!Array.isArray(receipt.events))throw Error('صيغة إيصال غير صالحة أو تخص جهازًا آخر.');

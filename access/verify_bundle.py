@@ -27,6 +27,10 @@ def verify(path):
                 assert not p['path'] and not p['sha256']
                 missing+=1
                 continue
+            if p['availability']=='archived':
+                # Access MUST find the original archived bytes and match photoId/hash/size.
+                assert not p['path'] and len(p['sha256'])==64 and p['byteSize']>0
+                continue
             assert p['availability']=='present' and p['path'].startswith('photos/')
             with z.open(p['path']) as f:
                 digest=hashlib.sha256(); size=0
@@ -35,7 +39,9 @@ def verify(path):
             assert size==p['byteSize'] and digest.hexdigest()==p['sha256'], f"photo failed {p['photoId']}"
         assert missing==m['missingPhotoCount']
         for e in x['events']:
-            assert (e['branchCode'],e['readerCode'],e['cycleCode'],e['deviceId'])==(m['branchCode'],m['readerCode'],m['cycleCode'],m['deviceId'])
+            assert (e['branchCode'],e['readerCode'],e['cycleCode'])==(m['branchCode'],m['readerCode'],m['cycleCode'])
+            assert e['deviceId']==m['deviceId'] or e.get('restored') is True
+            # Cross-device restored events must EXACTLY match accepted events already in Access.
             assert isinstance(e['subscription'],str)
             for k in ('photoId','oldPhotoId','violationPhotoId'):
                 assert not e[k] or e[k] in ids['photos'], f"missing reference {k}"

@@ -11,7 +11,7 @@ function noReadingAllowed(status){return ['مظلم','متعذر','مرفوع ب
 function identityOf(c){return [c.region||'',c.route||'',c.facility||'',c.serial??c.id].map(String).join('|')}
 function evidenceMeta(record){const {blob,thumbnail,...meta}=record;return meta}
 function matchesEvidence(c,meta,kind){
- return !!(c&&meta&&meta.source==='native-camera'&&meta.kind===kind&&meta.cycleId===cycleId&&meta.customerKey===identityOf(c)&&meta.reader===activeReader()&&(kind!=='meter'||meta.status===(c.meterStatus||'سليم')));
+ return !!(c&&meta&&!meta.restored&&meta.source==='native-camera'&&meta.kind===kind&&meta.cycleId===cycleId&&meta.customerKey===identityOf(c)&&meta.reader===activeReader()&&(kind!=='meter'||meta.status===(c.meterStatus||'سليم')));
 }
 function photoReady(c){return !!(c?.original&&c.capture?.id===c.original&&matchesEvidence(c,c.capture,'meter'))}
 function violationReady(c){return !!(c?.violationPhoto&&c.violationCapture?.id===c.violationPhoto&&matchesEvidence(c,c.violationCapture,'violation'))}
@@ -130,7 +130,7 @@ function clearEvidenceUrls(host){
 }
 function setEvidenceImage(el,blob){clearEvidenceUrls(el);const url=URL.createObjectURL(blob);previewUrls.set(el,url);el.src=url;}
 async function loadEvidenceImage(el,id,thumbnail){
- try{const r=await readEvidence(id);if(!el.isConnected||el.dataset.evidenceId!==id||!r)return;setEvidenceImage(el,thumbnail?(r.thumbnail||r.blob):r.blob)}catch(_){}
+ try{const r=await readEvidence(id);if(!el.isConnected||el.dataset.evidenceId!==id)return;if(!r){if(typeof accessArchivedPhotos==='function'&&Object.prototype.hasOwnProperty.call(accessArchivedPhotos(),id))el.alt='الصورة في أرشيف Access';return}setEvidenceImage(el,thumbnail?(r.thumbnail||r.blob):r.blob)}catch(_){}
 }
 function renderEvidencePreviews(c){
  for(const [kind,areaId,id] of [['meter','photoArea',c.original],['violation','violationPhotoArea',c.violationPhoto]]){

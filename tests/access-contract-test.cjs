@@ -2,6 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),crypto=require('node:crypto'),JSZip=require('jszip');
 let XLSX,realWorkbook=true;
 try{XLSX=require('xlsx')}catch(e){
+ if(process.env.REQUIRE_REAL_XLSX==='1')throw e;
  realWorkbook=false;
  // This fallback checks the data passed to the worksheet API, NOT XLSX serialization.
  XLSX={utils:{aoa_to_sheet:rows=>({rows,'!ref':'A1:AZ'+rows.length}),encode_cell:({r,c})=>r+':'+c,book_new:()=>({sheets:{}}),book_append_sheet:(w,s,n)=>w.sheets[n]=s},write:w=>Buffer.from(JSON.stringify(w))};
@@ -58,6 +59,26 @@ const bytes=Buffer.from([255,216,255,217]);for(const id of ['photo1','photo2'])s
  ctx.testBlob=new Blob([Buffer.alloc(420000,7)]);
  assert.equal(await run('accessShare(testBlob,"Access_test.zip")'),'shared');
  assert.equal(Buffer.concat(chunks).length,420000);assert.equal(Buffer.concat(chunks)[419999],7);assert.deepEqual(Array.from(shareCall.files),['file:///cache/Access_test.zip']);
+ // Verify only a completely copied file is exposed under the USB filename.
+ const outbox=new Map(),copies=[];
+ const fsUSB={
+  writeFile:async x=>outbox.set(x.directory+':'+x.path,Buffer.from(x.data,'base64')),
+  appendFile:async x=>outbox.set(x.directory+':'+x.path,Buffer.concat([outbox.get(x.directory+':'+x.path),Buffer.from(x.data,'base64')])),
+  mkdir:async()=>{},
+  copy:async x=>{copies.push(x.to);outbox.set(x.toDirectory+':'+x.to,outbox.get(x.directory+':'+x.from))},
+  stat:async x=>({size:outbox.get(x.directory+':'+x.path)?.length||0}),
+  rename:async x=>{outbox.set(x.toDirectory+':'+x.to,outbox.get(x.directory+':'+x.from));outbox.delete(x.directory+':'+x.from)},
+  deleteFile:async x=>outbox.delete(x.directory+':'+x.path),
+  getUri:async()=>({uri:'file:///cache/test.zip'})
+ };
+ ctx.nativePlugins=()=>({Filesystem:fsUSB,Share:{share:async()=>{throw Error('should not share if USB succeeded')}}});
+ assert.equal(await run('accessShare(testBlob,"Access_usb.zip")'),'usb');
+ assert.deepEqual(copies,['QareAladad/Outbox/Access_usb.zip.partial']);
+ assert.equal(outbox.get('DOCUMENTS:QareAladad/Outbox/Access_usb.zip').length,420000);
+ assert.equal(outbox.has('DOCUMENTS:QareAladad/Outbox/Access_usb.zip.partial'),false);
+ let fallback=false;fsUSB.copy=async()=>{throw Error('Documents denied')};
+ ctx.nativePlugins=()=>({Filesystem:fsUSB,Share:{share:async()=>{fallback=true}}});
+ assert.equal(await run('accessShare(testBlob,"Access_fallback.zip")'),'shared');assert.equal(fallback,true);
  // Store a synthetic ZIP for the separate Python preflight when requested.
  if(process.env.TEST_BUNDLE_OUT)fs.writeFileSync(process.env.TEST_BUNDLE_OUT,Buffer.from(await built.blob.arrayBuffer()));
  console.log('PASS: stable keys, exact long identifiers, CSV quoted values, duplicate rejection, correction records, original hash/bytes, missing-image marker, retry-safe IDs, batch limit.'+(realWorkbook?' Real XLSX serialized and read.':' XLSX API mocked locally; CI runs real XLSX.'));

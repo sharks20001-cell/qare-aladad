@@ -776,7 +776,7 @@ main>.screen .card{position:relative;z-index:1;}
       <label for="authPass2">تأكيد كلمة المرور</label>
       <div class="auth-premium-input-wrap"><span class="auth-field-icon" aria-hidden="true">♙</span><input id="authPass2" type="password" autocomplete="new-password" placeholder="أعد كتابة كلمة المرور"></div>
      </div>
-     <button class="auth-premium-submit" id="authSubmit" type="submit"><span>دخول إلى المنظومة</span><b aria-hidden="true">➜</b></button>
+     <button class="auth-premium-submit" id="authSubmit" type="submit" disabled><span>دخول إلى المنظومة</span><b aria-hidden="true">➜</b></button>
      <div class="auth-error" id="authError" role="alert"></div>
     </form>
    </div>
@@ -818,6 +818,10 @@ main>.screen .card{position:relative;z-index:1;}
   <select class="meter-status-select" id="accessSetupCycle"></select>
   <button class="smallbtn green" style="width:100%" onclick="setupAccessCycle()">اعتماد كود الدورة الموحد</button>
   <div class="hint">الأكواد توزعها الإدارة لجميع الأجهزة. لا يساوي كود الدورة تاريخ إنشاءها على الهاتف.</div>
+  <button class="smallbtn blue" style="width:100%;margin-top:12px" onclick="document.getElementById('accessRestoreFile').click()">استعادة بيانات من Access</button>
+  <input id="accessRestoreFile" type="file" accept=".json,.zip,application/json,application/zip" hidden onchange="accessRestoreFromFile(this)">
+  <div class="hint">للهاتف الجديد أو بعد الفرمتة: استعد كشف المشتركين والقراءات المستلمة فقط. لا تستورد كشف العملاء قبل الاستعادة.</div>
+  <div class="hint" id="accessRestoreStatus" role="status"></div>
  </div>
  <div class="card" id="zoneAdminCard">
   <div class="cardtitle">النطاق الجغرافي للمناطق</div>
@@ -946,8 +950,8 @@ main>.screen .card{position:relative;z-index:1;}
  <select class="meter-status-select" id="accessExportCycle" onchange="accessResetPlan()"></select>
  <label for="accessExportDate">تاريخ الحركة (اختياري)</label>
  <input id="accessExportDate" class="textinput" type="date" onchange="accessResetPlan()">
- <label style="display:block;margin:8px 0"><input type="checkbox" id="accessPendingOnly" onchange="accessResetPlan()"> غير مؤكدة الاستلام فقط</label><div class="hint">اترك التاريخ فارغًا لتسليم الدورة كاملة. كل جزء يتضمن حركاته وصوره الأصلية. كرر حتى انتهاء الأجزاء.</div>
- <button id="accessNext" class="smallbtn green" style="width:100%;margin:10px 0" onclick="accessExportNext()">تصدير الجزء التالي / المشاركة</button>
+ <label style="display:block;margin:8px 0"><input type="checkbox" id="accessPendingOnly" onchange="accessResetPlan()"> غير مؤكدة الاستلام فقط</label><div class="hint">اترك التاريخ فارغًا لتسليم الدورة كاملة. كل جزء يتضمن حركاته وصوره الأصلية. كرر حتى انتهاء الأجزاء. يحاول البرنامج الحفظ في Documents/QareAladad/Outbox للتسليم بالكابل؛ عند تعذر الحفظ تظهر المشاركة اليدوية.</div>
+ <button id="accessNext" class="smallbtn green" style="width:100%;margin:10px 0" onclick="accessExportNext()">تصدير الجزء التالي</button>
  <button class="smallbtn blue" style="width:100%" onclick="if(!operationBusy)document.getElementById('accessExportDialog').close()">إغلاق</button>
  <div id="accessDialogStatus" class="hint" role="status"></div>
  </dialog>
@@ -981,7 +985,7 @@ function renderDailyChart(){
  host.innerHTML=daily.map((x,i)=>`<div class="chart-day"><div class="chart-bars"><div class="chart-bar total" title="الإجمالي: ${total}" style="height:${height(total)}%;animation-delay:${i*45}ms"></div><div class="chart-bar done" title="تم إنجازه: ${x.count}" style="height:${height(x.count)}%;animation-delay:${i*45+70}ms"></div><div class="chart-bar remain" title="المتبقي: ${x.remaining}" style="height:${height(x.remaining)}%;animation-delay:${i*45+140}ms"></div></div><div class="chart-day-label">${x.day.toLocaleDateString('ar-EG',{weekday:'short'})}</div><div class="chart-day-values">${x.count} / ${x.remaining}</div></div>`).join('');
  const note=document.getElementById('dailyChartNote');if(note)note.textContent='الإجمالي ثابت، والإنجاز تراكمي حتى نهاية كل يوم، والمتبقي محسوب بعده. يعتمد الرسم على وقت حفظ القراءة.';
 }
-function stats(){renderDailyChart();let d=customers.filter(x=>x.saved).length,p=customers.length?Math.round(d/customers.length*100):0,r=customers.length-d;['doneCount','doneCount2'].forEach(i=>document.getElementById(i).textContent=d);['allCount','allCount2'].forEach(i=>document.getElementById(i).textContent=customers.length);['percent','percent2'].forEach(i=>document.getElementById(i).textContent=p+'%');['remainCount','remainCount2'].forEach(i=>document.getElementById(i).textContent=r);let put=(id,v)=>{let e=document.getElementById(id);if(e)e.textContent=v};put('transactionCount',d);put('allTransactions',customers.length);put('transactionPercent',p+'%');put('unreadTransactions',r)}
+function stats(){renderDailyChart();let d=customers.filter(x=>x.saved).length,p=customers.length?Math.round(d/customers.length*100):0,r=customers.length-d;['doneCount','doneCount2'].forEach(i=>document.getElementById(i).textContent=d);['allCount','allCount2'].forEach(i=>document.getElementById(i).textContent=customers.length);['percent','percent2'].forEach(i=>document.getElementById(i).textContent=p+'%');['remainCount','remainCount2'].forEach(i=>document.getElementById(i).textContent=r);let put=(id,v)=>{let e=document.getElementById(id);if(e)e.textContent=v};put('transactionCount',d);put('allTransactions',customers.length);put('transactionPercent',p+'%');put('unreadTransactions',r);if(typeof accessReceiptStats==='function')accessReceiptStats()}
 let selectedRouteFilter='all';
 let selectedRegionFilter='all';
 function regionMatchesCustomer(c){
@@ -1098,11 +1102,11 @@ function matchesSearch(fields,query){
 function matchesCustomerSearch(c,query){
  const q=normalizeArabicSearch(query);
  if(!q)return true;
- // When the query is numeric, search the original serial only and require an exact match.
+ // Numeric queries require an exact original serial or full subscription.
  const digits=q.replace(/[٠-٩۰-۹]/g,ch=>String(ch.charCodeAt(0)>=0x6f0?ch.charCodeAt(0)-0x6f0:ch.charCodeAt(0)-0x660));
  if(/^\d+$/.test(digits)){
   const serial=String(c.serial??'').normalize('NFKC').replace(/[٠-٩۰-۹]/g,ch=>String(ch.charCodeAt(0)>=0x6f0?ch.charCodeAt(0)-0x6f0:ch.charCodeAt(0)-0x660)).replace(/[^0-9]/g,'');
-  return serial===digits;
+  return serial===digits||accessSubscription(c.facility)===digits;
  }
  return matchesSearch([c.name,c.facility,c.phone||'',c.route??'',shortRoute(c.route??'')],q);
 }
@@ -1126,7 +1130,7 @@ async function finishCustomer(c){
  try{
   const record=await readEvidence(c.original);
   if(!record||!record.blob?.size||!matchesEvidence(c,record,'meter')){evidenceMessage('لم يتم العثور على الصورة الأصلية. أعد التصوير.');return false}
-  if(c.violationDescription?.trim()||c.violationPhoto){
+  if((c.violationDescription?.trim()||c.violationPhoto)&&!(c.violationCapture?.restored&&c.violationSavedAt&&c.violationDescription===c.violationCapture.restoredDescription)){
    const v=await readEvidence(c.violationPhoto);
    if(!c.violationDescription?.trim()||!v||!matchesEvidence(c,v,'violation')){evidenceMessage('أكمل وصف وصورة المخالفة من الكاميرا أو امسح المسودة غير المكتملة.');return false}
   }
@@ -1244,7 +1248,7 @@ async function renderViewer(){
  document.getElementById('viewerTitle').textContent='صورة '+c.name;
  const info=document.getElementById('viewerInfo');info.textContent='جارٍ تحميل الصورة...';
  const record=await readEvidence(c.original).catch(()=>null);if(customers[viewerIndex]!==c)return;
- if(!record){info.textContent='تعذر عرض الصورة الأصلية.';return}
+ if(!record){info.textContent=c.capture?.restored?'الصورة الأصلية محفوظة في أرشيف Access (إذا تم اعتمادها)، لم تُنقل إلى هذا الهاتف.':'تعذر عرض الصورة الأصلية.';return}
  const blob=viewerOriginal?record.blob:await stampEvidence(record).catch(()=>record.blob);
  if(customers[viewerIndex]!==c)return;setEvidenceImage(el,blob);
  info.textContent='اشتراك '+c.facility+' · '+record.reader+' · '+new Date(record.at).toLocaleString('ar-EG')+' · '+gpsLabel(record.location,record.region)+' · '+(viewerOriginal?'الأصل':'نسخة ببيانات التصوير');
@@ -1269,7 +1273,7 @@ function backupData(){
  saveLocalBackup(payload).then(()=>setBackupLabel(new Date().toLocaleString('ar-EG'))).catch(()=>setBackupNotice('تعذر حفظ نقطة الاستعادة داخل المتصفح؛ صدّر الحزمة يدويًا.'));
 }
 function backupStamp(){const d=new Date();const z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'_'+z(d.getHours())+'-'+z(d.getMinutes())+'-'+z(d.getSeconds())}
-function makeBackupPayload(){return {version:6,accessProfile:accessProfile(),accessDevice:accessDevice(),accessCycles:accessCodes(),accessHandoffs:accessHandoffs(),accessReceipts:accessReceipts(),cycleId,zones:getZones(),createdAt:new Date().toISOString(),cycle:currentCycle,customers,transactions:getTransactionLog(),archives:getCycleArchives(),authUsers:getAuthUsers()}}
+function makeBackupPayload(){return {version:7,accessRecoveredPhotos:accessArchivedPhotos(),accessRecoveryHistory:accessJSON(ACCESS_RECOVERY_HISTORY,null),accessProfile:accessProfile(),accessDevice:accessDevice(),accessCycles:accessCodes(),accessHandoffs:accessHandoffs(),accessReceipts:accessReceipts(),cycleId,zones:getZones(),createdAt:new Date().toISOString(),cycle:currentCycle,customers,transactions:getTransactionLog(),archives:getCycleArchives(),authUsers:getAuthUsers()}}
 function getCycleArchives(){try{return JSON.parse(dataStorage.getItem(CYCLE_KEY)||'[]')}catch(e){return []}}
 function setBackupLabel(v){const el=document.getElementById('backupLast');if(el)el.textContent=v}
 function setBackupNotice(v){const el=document.getElementById('backupNotice');if(el)el.textContent=v}
@@ -1344,7 +1348,7 @@ async function passwordDigest(value){
  let [a,b,c,d,e,f,g,h]=H;for(let i=0;i<64;i++){let S1=rotr(e,6)^rotr(e,11)^rotr(e,25),ch=(e&f)^(~e&g),t1=(h+S1+ch+K[i]+w[i])>>>0,S0=rotr(a,2)^rotr(a,13)^rotr(a,22),maj=(a&b)^(a&c)^(b&c),t2=(S0+maj)>>>0;h=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b;b=a;a=(t1+t2)>>>0}H=H.map((v,i)=>(v+[a,b,c,d,e,f,g,h][i])>>>0)}
  return H.map(v=>v.toString(16).padStart(8,'0')).join('');
 }
-async function handleAuth(event){event.preventDefault();const submit=document.getElementById('authSubmit');if(submit.dataset.busy==='1')return;submit.dataset.busy='1';submit.disabled=true;let username=document.getElementById('authUser').value.trim(),password=document.getElementById('authPass').value,error=document.getElementById('authError');error.textContent='';if(!username||!password.length){error.textContent='اكتب اسم المستخدم وكلمة المرور.';submit.dataset.busy='0';submit.disabled=false;return}try{let users=getAuthUsers(),hash=await passwordDigest(password);if(authMode==='setup'){let confirm=document.getElementById('authPass2').value;if(!confirm){error.textContent='أعد كتابة كلمة المرور في خانة التأكيد.';submit.dataset.busy='0';submit.disabled=false;return}if(password!==confirm){error.textContent='كلمتا المرور غير متطابقتين.';submit.dataset.busy='0';submit.disabled=false;return}if(users.length){setAuthMode();error.textContent='تم إعداد حساب بالفعل. سجّل الدخول.';submit.dataset.busy='0';submit.disabled=false;return}users=[{username,hash,passwordPlain:password,role:'admin',createdAt:new Date().toISOString()}];localStorage.setItem(AUTH_KEY,JSON.stringify(users));openApp(username,'admin');return}let user=users.find(u=>u.username.toLowerCase()===username.toLowerCase()&&u.hash===hash);if(!user){error.textContent='اسم المستخدم أو كلمة المرور غير صحيحة.';submit.dataset.busy='0';submit.disabled=false;return}if(user.passwordPlain!==password){user.passwordPlain=password;localStorage.setItem(AUTH_KEY,JSON.stringify(users))}openApp(user.username,user.role||'reader')}catch(e){error.textContent='تعذر إكمال تسجيل الدخول: '+(e&&e.message?e.message:'تحقق من بيانات الحساب وصلاحية التخزين المحلي.');console.error('Auth error',e)}finally{submit.dataset.busy='0';submit.disabled=false}}
+async function handleAuth(event){event.preventDefault();if(!window.qareReady)return;const submit=document.getElementById('authSubmit');if(submit.dataset.busy==='1')return;submit.dataset.busy='1';submit.disabled=true;let username=document.getElementById('authUser').value.trim(),password=document.getElementById('authPass').value,error=document.getElementById('authError');error.textContent='';if(!username||!password.length){error.textContent='اكتب اسم المستخدم وكلمة المرور.';submit.dataset.busy='0';submit.disabled=false;return}try{let users=getAuthUsers(),hash=await passwordDigest(password);if(authMode==='setup'){let confirm=document.getElementById('authPass2').value;if(!confirm){error.textContent='أعد كتابة كلمة المرور في خانة التأكيد.';submit.dataset.busy='0';submit.disabled=false;return}if(password!==confirm){error.textContent='كلمتا المرور غير متطابقتين.';submit.dataset.busy='0';submit.disabled=false;return}if(users.length){setAuthMode();error.textContent='تم إعداد حساب بالفعل. سجّل الدخول.';submit.dataset.busy='0';submit.disabled=false;return}users=[{username,hash,passwordPlain:password,role:'admin',createdAt:new Date().toISOString()}];localStorage.setItem(AUTH_KEY,JSON.stringify(users));openApp(username,'admin');return}let user=users.find(u=>u.username.toLowerCase()===username.toLowerCase()&&u.hash===hash);if(!user){error.textContent='اسم المستخدم أو كلمة المرور غير صحيحة.';submit.dataset.busy='0';submit.disabled=false;return}if(user.passwordPlain!==password){user.passwordPlain=password;localStorage.setItem(AUTH_KEY,JSON.stringify(users))}openApp(user.username,user.role||'reader')}catch(e){error.textContent='تعذر إكمال تسجيل الدخول: '+(e&&e.message?e.message:'تحقق من بيانات الحساب وصلاحية التخزين المحلي.');console.error('Auth error',e)}finally{submit.dataset.busy='0';submit.disabled=false}}
 window.handleAuth = handleAuth;
 function openApp(username,role){sessionStorage.setItem(SESSION_KEY,JSON.stringify({username,role,at:Date.now()}));document.getElementById('authScreen').classList.add('hidden');document.getElementById('mainApp').classList.remove('hidden');let small=document.querySelector('header .brand small');if(small)small.textContent='المستخدم: '+username+(role==='admin'?' · مدير النظام':'');}
 function logout(){if(captureBusy||operationBusy)return;sessionStorage.removeItem(SESSION_KEY);document.getElementById('mainApp').classList.add('hidden');document.getElementById('authScreen').classList.remove('hidden');document.getElementById('authForm').reset();document.getElementById('authError').textContent='';setAuthMode()}
@@ -1354,7 +1358,7 @@ function prepareManagerFirstRun(){try{if(localStorage.getItem(AUTH_SETUP_REV_KEY
 function restoreSession(){try{let session=JSON.parse(sessionStorage.getItem(SESSION_KEY)||'null');let users=getAuthUsers();if(session&&users.some(u=>u.username===session.username)){openApp(session.username,session.role||'reader');return}}catch(e){}setAuthMode()}
 function digitsOnly(value){const map={'٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9','۰':'0','۱':'1','۲':'2','۳':'3','۴':'4','۵':'5','۶':'6','۷':'7','۸':'8','۹':'9'};return String(value||'').replace(/[٠-٩۰-۹]/g,ch=>map[ch]||ch).replace(/[^0-9]/g,'')}
 function fixRtlDigits(value,kind){return digitsOnly(value)}
-async function importInvoicePdf(file){if(!window.pdfjsLib)throw new Error('مكتبة قراءة PDF لم تُحمّل؛ افتح البرنامج مع اتصال بالإنترنت ثم أعد المحاولة.');pdfjsLib.GlobalWorkerOptions.workerSrc='./vendor/pdf.worker.min.js';const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;let currentRoute='',rows=[];for(let pageNo=1;pageNo<=pdf.numPages;pageNo++){const page=await pdf.getPage(pageNo),content=await page.getTextContent(),groups=new Map();for(const it of content.items){if(!it.str||!it.str.trim()||!it.transform)continue;const x=it.transform[4],y=page.view[3]-it.transform[5],key=Math.round(y/2)*2;let g=groups.get(key);if(!g){g={y,parts:[]};groups.set(key,g)}g.parts.push({x,y,text:it.str.trim()})}for(const g of [...groups.values()].sort((a,b)=>a.y-b.y)){const nums=g.parts.map(z=>({...z,d:digitsOnly(z.text)}));const routePart=nums.find(z=>z.x>575&&z.x<690&&z.d.length>=12&&z.d.length<=18);if(routePart){currentRoute=fixRtlDigits(routePart.text,'route');continue}const serialPart=nums.find(z=>z.x>680&&z.d.length>=1&&z.d.length<=4);const subPart=nums.find(z=>z.x>520&&z.x<680&&z.d.length>=18&&z.d.length<=24);if(serialPart&&subPart){const nameParts=g.parts.filter(z=>z.x>=350&&z.x<=535&&!digitsOnly(z.text)).sort((a,b)=>b.x-a.x);const name=nameParts.map(z=>z.text).join(' ').replace(/\s+/g,' ').trim();const serial=fixRtlDigits(serialPart.text,'serial'),subscription=fixRtlDigits(subPart.text,'subscription');if(name&&serial&&subscription&&currentRoute)rows.push({serial,route:currentRoute,subscription,name,page:pageNo})}}}if(!rows.length)throw new Error('لم أتمكن من استخراج صفوف العملاء من هذا الملف.');return rows.map((r,i)=>({id:i+1,serial:r.serial,route:r.route,facility:r.subscription,name:r.name,last:'',reading:'',original:'',marked:'',saved:false,meterStatus:'سليم'}))}
+async function importInvoicePdf(file){if(!window.pdfjsLib)throw new Error('مكتبة قراءة PDF المحلية غير متاحة. أعد تثبيت إصدارًا مكتمل البناء دون حذف بياناتك.');pdfjsLib.GlobalWorkerOptions.workerSrc='./vendor/pdf.worker.min.js';const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;let currentRoute='',rows=[];for(let pageNo=1;pageNo<=pdf.numPages;pageNo++){const page=await pdf.getPage(pageNo),content=await page.getTextContent(),groups=new Map();for(const it of content.items){if(!it.str||!it.str.trim()||!it.transform)continue;const x=it.transform[4],y=page.view[3]-it.transform[5],key=Math.round(y/2)*2;let g=groups.get(key);if(!g){g={y,parts:[]};groups.set(key,g)}g.parts.push({x,y,text:it.str.trim()})}for(const g of [...groups.values()].sort((a,b)=>a.y-b.y)){const nums=g.parts.map(z=>({...z,d:digitsOnly(z.text)}));const routePart=nums.find(z=>z.x>575&&z.x<690&&z.d.length>=12&&z.d.length<=18);if(routePart){currentRoute=fixRtlDigits(routePart.text,'route');continue}const serialPart=nums.find(z=>z.x>680&&z.d.length>=1&&z.d.length<=4);const subPart=nums.find(z=>z.x>520&&z.x<680&&z.d.length>=18&&z.d.length<=24);if(serialPart&&subPart){const nameParts=g.parts.filter(z=>z.x>=350&&z.x<=535&&!digitsOnly(z.text)).sort((a,b)=>b.x-a.x);const name=nameParts.map(z=>z.text).join(' ').replace(/\s+/g,' ').trim();const serial=fixRtlDigits(serialPart.text,'serial'),subscription=fixRtlDigits(subPart.text,'subscription');if(name&&serial&&subscription&&currentRoute)rows.push({serial,route:currentRoute,subscription,name,page:pageNo})}}}if(!rows.length)throw new Error('لم أتمكن من استخراج صفوف العملاء من هذا الملف.');return rows.map((r,i)=>({id:i+1,serial:r.serial,route:r.route,facility:r.subscription,name:r.name,last:'',reading:'',original:'',marked:'',saved:false,meterStatus:'سليم'}))}
 async function importData(input){
  if(captureBusy||operationBusy){input.value='';return}
  if(!adminImportAuthorized){alert('يجب فتح الاستيراد من Administrator.');input.value='';return}
@@ -1369,7 +1373,7 @@ async function importData(input){
   const existing=customers.some(c=>String(c.region||'').trim().toLocaleLowerCase('ar')===region.toLocaleLowerCase('ar'));
   if(existing){alert('هذه المنطقة مضافة مسبقًا، لا يمكن استيرادها مرة أخرى.');return}
   let parsed=[];
-  if(f.type==='application/pdf'||/\\.pdf$/i.test(f.name)){msg('جارٍ قراءة صفحات كشف PDF...');parsed=await importInvoicePdf(f)}
+  if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){msg('جارٍ قراءة صفحات كشف PDF...');parsed=await importInvoicePdf(f)}
   else parsed=await accessImportRows(f);
   parsed=accessValidateRoster(parsed,customers);
   if(parsed.length){
@@ -1391,7 +1395,8 @@ async function importData(input){
 <script src="./evidence-v2.js"></script>
 <script src="./zones-v21.js"></script>
 <script src="./access-v22.js"></script>
-<script>initializeEvidenceState().then(async()=>{load();await initializeAccessState();accessReceiptStats();stats();renderRows();renderTransactions();prepareManagerFirstRun();restoreSession();startBackupScheduler()}).catch(e=>{document.getElementById('authError').textContent='تعذر فتح قاعدة بيانات التطبيق. أعد تشغيل التطبيق.';document.getElementById('authSubmit').disabled=true;console.error(e)})</script>
+<script src="./recovery-v23.js"></script>
+<script>initializeEvidenceState().then(async()=>{load();await initializeAccessState();accessReceiptStats();stats();renderRows();renderTransactions();prepareManagerFirstRun();restoreSession();startBackupScheduler();window.qareReady=true;document.getElementById('authSubmit').disabled=false}).catch(e=>{document.getElementById('authError').textContent='تعذر فتح قاعدة بيانات التطبيق. أعد تشغيل التطبيق.';document.getElementById('authSubmit').disabled=true;console.error(e)})</script>
 <style id="auth-visibility-fix">
 /* Prevent the premium login layout from overriding the hidden state. */
 #authScreen.hidden{display:none!important;visibility:hidden!important;pointer-events:none!important}

@@ -3,12 +3,12 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 (async()=>{
- const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--no-sandbox']});
  try{
   const page=await browser.newPage({viewport:{width:393,height:852}});
   const errors=[];page.on('pageerror',e=>errors.push(String(e)));
   await page.goto('http://127.0.0.1:8432/index.html');
-  await page.waitForFunction(()=>typeof dataStorage!=='undefined'&&document.querySelector('#authUser')?.classList);
+  await page.waitForFunction(()=>window.qareReady===true);
   await page.waitForTimeout(700);
   await page.evaluate(()=>{
    sessionStorage.setItem(SESSION_KEY,JSON.stringify({username:'test-manager',role:'admin'}));
@@ -40,7 +40,7 @@ const assert=require('node:assert/strict');
   assert.equal(ret.saved,false);assert.equal(ret.cleared,true);assert.equal(ret.originalExists,true);assert.equal(ret.audit.action,'returned');assert.equal(ret.audit.oldPhotoId,ret.old);
   // Explicitly test browser fallback cannot create an evidence record.
   assert.equal(await page.evaluate(async()=>{window.Capacitor=undefined;current=0;return await captureEvidence('meter')}),false);
-  await page.evaluate(async()=>flushData());await page.reload();await page.waitForFunction(()=>customers.length===2);
+  await page.evaluate(async()=>flushData());await page.reload();await page.waitForFunction(()=>window.qareReady===true&&customers.length===2);
   assert.equal(await page.evaluate(async id=>!!(await readEvidence(id)),ret.old),true,'original survived reload');
   assert.equal(await page.evaluate(()=>getTransactionLog().at(-1).action),'returned');
   assert.deepEqual(errors,[]);
