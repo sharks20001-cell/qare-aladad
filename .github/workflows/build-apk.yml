@@ -47,12 +47,12 @@ jobs:
           from pathlib import Path
           p = Path('android/app/src/main/AndroidManifest.xml')
           s = p.read_text()
-            root_end = s.find('>')
-            root_tag = s[:root_end+1]
-            if 'xmlns:android=' not in root_tag:
-                s = s.replace('<manifest', '<manifest xmlns:android="http://schemas.android.com/apk/res/android"', 1)
+          root_end = s.find('>', s.find('<manifest'))
+          root_tag = s[:root_end+1]
+          if 'xmlns:android=' not in root_tag:
+              s = s.replace('<manifest', '<manifest xmlns:android="http://schemas.android.com/apk/res/android"', 1)
           marker = '<manifest'
-          pos = s.find('>')
+          pos = s.find('>', s.find(marker))
           permissions = '''
               <uses-permission android:name="android.permission.CAMERA" />
               <uses-feature android:name="android.hardware.camera" android:required="false" />
