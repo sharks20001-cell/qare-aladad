@@ -3,7 +3,7 @@ name: Build Qare Aladad V2 APK
 on:
   workflow_dispatch:
   push:
-    branches: [ main ]
+    branches: [ main, v2.2 ]
 
 permissions:
   contents: read
@@ -104,8 +104,8 @@ jobs:
                   targetCompatibility JavaVersion.VERSION_17
               }
           }
-          tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
-              kotlinOptions { jvmTarget = '17' }
+          tasks.configureEach { task ->
+              if (task.hasProperty('kotlinOptions')) { task.kotlinOptions.jvmTarget = '17' }
           }
           '''
           if 'sourceCompatibility JavaVersion.VERSION_17' not in s and 'sourceCompatibility = JavaVersion.VERSION_17' not in s:
