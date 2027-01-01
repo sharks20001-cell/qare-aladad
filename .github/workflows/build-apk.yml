@@ -1,3 +1,4 @@
+s = p.read_text()
 name: Build Qare Aladad APK
 
 on:
@@ -47,6 +48,10 @@ jobs:
           from pathlib import Path
           p = Path('android/app/src/main/AndroidManifest.xml')
           s = p.read_text()
+            root_end = s.find('>')
+            root_tag = s[:root_end+1]
+            if 'xmlns:android=' not in root_tag:
+                s = s.replace('<manifest', '<manifest xmlns:android="http://schemas.android.com/apk/res/android"', 1)
           marker = '<manifest'
           pos = s.find('>')
           permissions = '''
