@@ -736,22 +736,7 @@ main>.screen .card{position:relative;z-index:1;}
 }
 </style>
 
-<style id="customer-table-sizing">
-#customers .tablewrap table{width:100%!important;min-width:0!important;table-layout:fixed!important;font-size:10px!important}
-#customers th,#customers td{padding:5px 1px!important;box-sizing:border-box;overflow-wrap:anywhere;white-space:normal}
-#customers th:nth-child(1){width:6%}
-#customers th:nth-child(2){width:8%}
-#customers th:nth-child(3){width:8%}
-#customers th:nth-child(4){width:23%}
-#customers th:nth-child(5){width:21%}
-#customers th:nth-child(6){width:11%}
-#customers th:nth-child(7){width:7%}
-#customers th:nth-child(8){width:8%}
-#customers th:nth-child(9){width:8%}
-#customers td:nth-child(4){font-size:9px!important;word-break:break-all}
-#customers td button,#customers td input{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box;padding:5px 0!important;font-size:10px!important}
-#customers td input[type=checkbox]{width:14px!important}
-</style></head>
+</head>
 <body>
 <section class="auth-screen auth-premium-screen" id="authScreen">
  <img class="auth-water-scene" alt="" aria-hidden="true"
@@ -809,7 +794,7 @@ main>.screen .card{position:relative;z-index:1;}
  <div class="stats"><div class="stat s1"><b id="doneCount">0</b><span>مقروء</span></div><div class="stat s2"><b id="allCount">6</b><span>إجمالي</span></div><div class="stat s3"><b id="percent">0%</b><span>الإنجاز</span></div><div class="stat s4"><b id="remainCount">6</b><span>متبقي</span></div></div>
  <div class="card"><div class="cardtitle">تصدير البيانات</div>
   <div class="row"><button class="smallbtn green" style="width:100%" onclick="exportReviewBundle()">تصدير حزمة المراجعة Excel + الصور</button></div>
-  <div class="hint">إنشاء نسخة Excel مع الصور للاحتفاظ بها خارج البرنامج.</div>
+  <div class="hint">تسليم القراءات إلى Access مع الصور الأصلية وسجل الحركات. يمكن إعادة التسليم دون تكرار.</div><div class="hint" id="accessExportStatus" role="status"></div><div class="hint" id="accessReceiptStatus"></div><button class="smallbtn blue" style="width:100%;margin-top:8px" onclick="document.getElementById('accessReceiptFile').click()">استيراد إيصال استلام Access</button><input id="accessReceiptFile" type="file" accept=".json,application/json" hidden onchange="accessImportReceipt(this)">
  </div>
  <div class="card daily-chart-card"><div class="cardtitle">متابعة الإنجاز اليومي</div>
 <div class="chart-legend"><span><i class="legend-total"></i>الإجمالي</span><span><i class="legend-done"></i>تم إنجازه</span><span><i class="legend-remain"></i>المتبقي</span></div>
@@ -824,6 +809,16 @@ main>.screen .card{position:relative;z-index:1;}
   <div class="hint">إدارة استيراد الكشوف وحذف العملاء والمناطق. كل عملية حساسة تتطلب كلمة مرور المسؤول.</div>
   <div class="row"><button class="action a-blue" onclick="adminImportFile()">⬆ استيراد PDF / CSV / JSON</button></div>
   <input id="importFile" type="file" accept=".csv,.json,.pdf,application/pdf,.xlsx,.xls" class="hidden" onchange="importData(this)">
+ <div class="card" id="accessAdminCard">
+  <div class="cardtitle">الربط مع Access</div>
+  <div id="accessProfileStatus" class="hint"></div>
+  <button class="smallbtn blue" style="width:100%" onclick="setupAccessProfile()">تعريف الفرع والقارئ</button>
+  <div id="accessCycleStatus" class="hint"></div>
+  <label for="accessSetupCycle">اختر دورة العمل</label>
+  <select class="meter-status-select" id="accessSetupCycle"></select>
+  <button class="smallbtn green" style="width:100%" onclick="setupAccessCycle()">اعتماد كود الدورة الموحد</button>
+  <div class="hint">الأكواد توزعها الإدارة لجميع الأجهزة. لا يساوي كود الدورة تاريخ إنشاءها على الهاتف.</div>
+ </div>
  <div class="card" id="zoneAdminCard">
   <div class="cardtitle">النطاق الجغرافي للمناطق</div>
   <div class="hint">حدود العمل المعتمدة فقط؛ يتم التحقق عند التصوير دون إنترنت أو تتبع مستمر.</div>
@@ -945,6 +940,17 @@ main>.screen .card{position:relative;z-index:1;}
 </main>
 <nav class="bottomnav command-bottomnav"><div class="navitem active" id="navHome" onclick="showScreen('home')"><strong aria-hidden="true">🏠</strong><span>الرئيسية</span></div><div class="navitem" id="navCustomers" onclick="showScreen('customers')"><strong aria-hidden="true">👥️</strong><span>العملاء</span></div><div class="navitem" id="navGallery" onclick="showScreen('gallery')"><strong aria-hidden="true">🖼️</strong><span>الصور</span></div><div class="navitem" onclick="backupData()"><strong aria-hidden="true">☁️</strong><span>نسخ احتياطي</span></div></nav>
 </div>
+<dialog id="accessExportDialog" dir="rtl" style="border:0;border-radius:16px;width:min(92vw,420px);padding:20px;color:#174b70">
+ <h3 style="margin:0 0 16px">تسليم البيانات إلى Access</h3>
+ <label for="accessExportCycle">دورة القراءة</label>
+ <select class="meter-status-select" id="accessExportCycle" onchange="accessResetPlan()"></select>
+ <label for="accessExportDate">تاريخ الحركة (اختياري)</label>
+ <input id="accessExportDate" class="textinput" type="date" onchange="accessResetPlan()">
+ <label style="display:block;margin:8px 0"><input type="checkbox" id="accessPendingOnly" onchange="accessResetPlan()"> غير مؤكدة الاستلام فقط</label><div class="hint">اترك التاريخ فارغًا لتسليم الدورة كاملة. كل جزء يتضمن حركاته وصوره الأصلية. كرر حتى انتهاء الأجزاء.</div>
+ <button id="accessNext" class="smallbtn green" style="width:100%;margin:10px 0" onclick="accessExportNext()">تصدير الجزء التالي / المشاركة</button>
+ <button class="smallbtn blue" style="width:100%" onclick="if(!operationBusy)document.getElementById('accessExportDialog').close()">إغلاق</button>
+ <div id="accessDialogStatus" class="hint" role="status"></div>
+ </dialog>
 <script src="./vendor/jszip.min.js"></script>
 <script src="./vendor/pdf.min.js"></script>
 <script src="./vendor/xlsx.full.min.js"></script>
@@ -960,7 +966,7 @@ let customerVisibleCount=20;
 function persist(){try{dataStorage.setItem(DBKEY,JSON.stringify(customers));return true}catch(e){msg('تعذر حفظ البيانات: مساحة التخزين غير كافية.');return false}} 
 function load(){try{let x=JSON.parse(dataStorage.getItem(DBKEY));if(Array.isArray(x))customers=x}catch(e){}}
 function msg(t){document.getElementById('message').textContent=t}
-function showScreen(id){if(captureBusy||operationBusy)return;if(id==='administrator'&&!requireAdminPassword('فتح لوحة Administrator'))return;document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.getElementById('tabHome').classList.toggle('active',id==='home');document.getElementById('tabCustomers').classList.toggle('active',id==='customers');document.getElementById('tabTransactions').classList.toggle('active',id==='transactions');document.getElementById('tabAdmin')?.classList.toggle('active',id==='administrator');document.querySelectorAll('.navitem').forEach(x=>x.classList.remove('active'));let nav={home:'navHome',customers:'navCustomers',gallery:'navGallery'}[id];if(nav)document.getElementById(nav).classList.add('active');if(id==='administrator')renderZoneAdmin();if(id==='customers')renderRows();if(id==='transactions')renderTransactions();if(id==='gallery')renderGallery();if(id==='detail')renderDetail()}
+function showScreen(id){if(captureBusy||operationBusy)return;if(id==='administrator'&&!requireAdminPassword('فتح لوحة Administrator'))return;document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.getElementById('tabHome').classList.toggle('active',id==='home');document.getElementById('tabCustomers').classList.toggle('active',id==='customers');document.getElementById('tabTransactions').classList.toggle('active',id==='transactions');document.getElementById('tabAdmin')?.classList.toggle('active',id==='administrator');document.querySelectorAll('.navitem').forEach(x=>x.classList.remove('active'));let nav={home:'navHome',customers:'navCustomers',gallery:'navGallery'}[id];if(nav)document.getElementById(nav).classList.add('active');if(id==='home')accessReceiptStats();if(id==='administrator'){renderZoneAdmin();accessRenderSetup();}if(id==='customers')renderRows();if(id==='transactions')renderTransactions();if(id==='gallery')renderGallery();if(id==='detail')renderDetail()}
 function renderDailyChart(){
  const host=document.getElementById('dailyProgressChart');if(!host)return;
  const total=customers.length,now=new Date(),days=[];
@@ -1041,6 +1047,8 @@ function deleteSelectedCustomers(adminAuthorized=false){
  if(!ids.size){msg('حدد عميلًا واحدًا على الأقل للحذف.');return}
  let targets=customers.filter(c=>ids.has(String(c.id)));
  if(!targets.length){selectedCustomerIds.clear();renderRows();return}
+ const committed=new Set(getTransactionLog().map(e=>accessSubscription(e.facility)));
+ if(targets.some(c=>c.saved||c.violationSavedAt||committed.has(accessSubscription(c.facility)))){alert('لا يمكن حذف مشترك له حركة مسجلة في الدورة الحالية. ابدأ دورة جديدة بعد التسليم والأرشفة ثم احذف من القائمة الجديدة.');return}
  const regionToDelete=selectedRegionFilter!=='all'?selectedRegionFilter:'';
  const allRegionCustomers=regionToDelete?customers.filter(c=>String(c.region||'').trim()===regionToDelete):[];
  const deletingWholeRegion=!!regionToDelete&&allRegionCustomers.length>0&&allRegionCustomers.every(c=>ids.has(String(c.id)));
@@ -1050,7 +1058,7 @@ function deleteSelectedCustomers(adminAuthorized=false){
   :'هل أنت متأكد من حذف '+targets.length+' عميل؟ سيتم حذف بياناتهم'+(hasData?' بما فيها القراءات والصور المحفوظة':'')+' نهائيًا من هذا الجهاز.';
  if(!confirm(promptText))return;
  customers=customers.filter(c=>!ids.has(String(c.id)));
- customers.forEach((c,i)=>c.id=i+1);
+ // Preserve original local row IDs; Access keys use subscription.
  selectedCustomerIds.clear();
  if(deletingWholeRegion){selectedRegionFilter='all';selectedRouteFilter='all';customerVisibleCount=20}
  current=Math.min(current,Math.max(0,customers.length-1));
@@ -1058,7 +1066,7 @@ function deleteSelectedCustomers(adminAuthorized=false){
  persist();renderRows();stats();
  msg(deletingWholeRegion?'تم حذف منطقة '+regionToDelete+' بالكامل من القائمة، مع حذف '+targets.length+' عميل.':'تم حذف '+targets.length+' عميل بنجاح.');
 }
-function esc(s){return String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+function esc(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
 function normalizeArabicSearch(value){
  return String(value??'').toLocaleLowerCase('ar')
   .normalize('NFKC')
@@ -1103,13 +1111,15 @@ const TXKEY='gharbia_meter_transactions_v1';
 function getTransactionLog(){try{return JSON.parse(dataStorage.getItem(TXKEY)||'[]')}catch(e){return []}}
 function addTransactionEvent(c,action,reason='',extra={}){
  const log=getTransactionLog(),actor=activeReader();
- log.push({customerId:c.id,name:c.name,facility:c.facility,route:c.route,region:c.region||'',reading:String(c.reading??''),status:c.meterStatus||'سليم',action,reason,at:new Date().toISOString(),actor,photoId:c.original||'',capture:c.capture||null,...extra});
+ log.push({ ...accessEventFields(c),customerId:c.id,name:c.name,facility:c.facility,route:c.route,region:c.region||'',reading:String(c.reading??''),status:c.meterStatus||'سليم',action,reason,at:new Date().toISOString(),actor,photoId:c.original||'',capture:c.capture||null,...extra});
  dataStorage.setItem(TXKEY,JSON.stringify(log));
 }
 async function finishCustomer(c){
  if(operationBusy||captureBusy||!c||c.saved)return false;
  const reader=activeReader(),status=c.meterStatus||'سليم';
  if(!reader){alert('سجّل الدخول أولاً.');return false}
+ if(!accessRequireSetup())return false;
+ try{c.reading=accessReading(c.reading)}catch(e){evidenceMessage(e.message);return false}
  if(!photoReady(c)){evidenceMessage('التقط صورة جديدة بكاميرا الهاتف للحالة المحددة قبل الحفظ.');return false}
  if(!String(c.reading??'').trim()&&!noReadingAllowed(status)){evidenceMessage('أدخل القراءة أولاً.');return false}
  operationBusy=true;refreshEvidenceControls();
@@ -1122,7 +1132,7 @@ async function finishCustomer(c){
   }
   if(!customers.includes(c)||activeReader()!==reader||!photoReady(c))return false;
   const before={...c},oldLog=dataStorage.getItem(TXKEY);
-  c.saved=true;c.transactionAt=new Date().toISOString();c.savedBy=reader;
+  c.saved=true;c.transactionAt=new Date().toISOString();c.savedBy=reader;if(c.violationPhoto&&!c.violationSavedAt)c.violationSavedAt=c.transactionAt;
   if(c.priorCompletion){c.previousCompletion=c.priorCompletion;delete c.priorCompletion;}
   try{
    addTransactionEvent(c,'completed',c.previousCompletion?.reason||'حالة العداد: '+status,{oldReading:c.previousCompletion?.reading??'',oldStatus:c.previousCompletion?.status??'',oldPhotoId:c.previousCompletion?.photoId??'',newReading:String(c.reading??''),newPhotoId:c.original});
@@ -1142,7 +1152,7 @@ function renderTransactions(){
 }
 async function returnCustomer(id){
  if(captureBusy||operationBusy)return;
- const c=customers.find(x=>String(x.id)===String(id));if(!c||!c.saved)return;
+ const c=customers.find(x=>String(x.id)===String(id));if(!c||!c.saved||!accessRequireSetup())return;
  if(!requireAdminPassword('إرجاع معاملة محفوظة'))return;
  const reason=prompt('اكتب سبب إرجاع المعاملة وتعديل القراءة:');if(!reason?.trim())return;
  if(!confirm('إرجاع '+c.name+'؟ ستظل الصورة والقراءة الأصلية محفوظتين في سجل المراجعة.'))return;
@@ -1163,18 +1173,18 @@ function showDetailTab(tab){const isViolation=tab==='violation';document.getElem
 function renderDetail(){
  showDetailTab('data');const c=customers[current];if(!c)return;
  document.getElementById('detailInfo').innerHTML=`<div class="detailline"><b>اسم المشترك</b><strong>${esc(c.name)}</strong></div><div class="detailline"><b>رقم الاشتراك</b><strong>${esc(c.facility)}</strong></div><div class="detailline"><b>المسار</b><strong>${esc(shortRoute(c.route))}</strong></div><div class="detailline"><b>رقم المسلسل</b><strong>${esc(c.serial??c.id)}</strong></div>`;
- document.getElementById('lastReading').textContent=c.last||'—';
+ document.getElementById('lastReading').textContent=c.last??'—';
  for(const k of ['totalFloors','activeFloors'])document.getElementById(k).value=c[k]??'';
  document.getElementById('meterStatus').value=c.meterStatus||'سليم';
  document.getElementById('customerPhone').value=c.phone||'';
  document.getElementById('detailReading').value=c.reading||'';
  document.getElementById('violationDescription').value=c.violationDescription||'';
- for(const k of ['meterStatus','detailReading','violationDescription'])document.getElementById(k).disabled=!!c.saved;
+ for(const k of ['meterStatus','detailReading','violationDescription','customerPhone','totalFloors','activeFloors'])document.getElementById(k).disabled=!!c.saved;
  renderEvidencePreviews(c);refreshEvidenceControls();
  evidenceMessage(c.saved?'معاملة محفوظة. للتعديل استخدم المرتجع المصرح به.':photoReady(c)?'الصورة محفوظة، يمكنك إكمال القراءة.':'التقط صورة جديدة للحالة الحالية قبل الحفظ.');
 }
 function saveCustomerPhone(value){
- let c=customers[current];
+ let c=customers[current];if(!c||c.saved||captureBusy||operationBusy)return;
  c.phone=String(value||'').trim();
  persist();
  let hint=document.getElementById('customerPhoneHint');
@@ -1184,19 +1194,25 @@ function updateMeterStatus(value){
  const c=customers[current];if(!c||c.saved||!['سليم','مظلم','مرفوع بالشركة','مغلق','متعذر'].includes(value))return;
  c.meterStatus=value;persist();refreshEvidenceControls();evidenceMessage(photoReady(c)?'حالة العداد: '+value:'حالة العداد: '+value+' — مطلوب تصوير جديد يطابق الحالة.');
 }
-function updateFloorData(kind,value){let c=customers[current];let n=value===''?null:Number(value);if(n!==null&&(!Number.isInteger(n)||n<0)){alert('أدخل عددًا صحيحًا موجبًا أو صفرًا.');renderDetail();return}if(kind==='total'){if(n!==null&&c.activeFloors!=null&&c.activeFloors>n){alert('عدد الأدوار الشغالة لا يمكن أن يتجاوز عدد الأدوار الكلي.');renderDetail();return}c.totalFloors=n}else{if(n!==null&&c.totalFloors!=null&&n>c.totalFloors){alert('عدد الأدوار الشغالة لا يمكن أن يتجاوز عدد الأدوار الكلي.');renderDetail();return}c.activeFloors=n}persist();document.getElementById('detailMessage').textContent='تم حفظ بيانات الأدوار للمشترك.'}
+function updateFloorData(kind,value){let c=customers[current];if(!c||c.saved||captureBusy||operationBusy)return;let n=value===''?null:Number(value);if(n!==null&&(!Number.isInteger(n)||n<0)){alert('أدخل عددًا صحيحًا موجبًا أو صفرًا.');renderDetail();return}if(kind==='total'){if(n!==null&&c.activeFloors!=null&&c.activeFloors>n){alert('عدد الأدوار الشغالة لا يمكن أن يتجاوز عدد الأدوار الكلي.');renderDetail();return}c.totalFloors=n}else{if(n!==null&&c.totalFloors!=null&&n>c.totalFloors){alert('عدد الأدوار الشغالة لا يمكن أن يتجاوز عدد الأدوار الكلي.');renderDetail();return}c.activeFloors=n}persist();document.getElementById('detailMessage').textContent='تم حفظ بيانات الأدوار للمشترك.'}
 // Removed: old file picker / inline image workflow.
 // Removed: old file picker / inline image workflow.
 // Removed: old file picker / inline image workflow.
 async function saveViolation(){
- const c=customers[current];if(!c||c.saved||operationBusy||captureBusy)return;
+ const c=customers[current];if(!c||c.saved||operationBusy||captureBusy||!accessRequireSetup())return;
  const description=document.getElementById('violationDescription').value.trim();
  if(!description||!violationReady(c)){evidenceMessage('اكتب وصف المخالفة والتقط صورتها مباشرة من الكاميرا.');return}
- const record=await readEvidence(c.violationPhoto).catch(()=>null);
- if(!record||!matchesEvidence(c,record,'violation')){evidenceMessage('صورة المخالفة غير موجودة، أعد التصوير.');return}
- c.violationDescription=description;c.violationSavedAt=new Date().toISOString();
- if(!persist()){evidenceMessage('تعذر حفظ المخالفة.');return}try{await flushData()}catch(e){evidenceMessage('تعذر حفظ المخالفة.');return}
- evidenceMessage('تم حفظ وصف المخالفة وصورتها الأصلية.');
+ const before={...c},oldLog=dataStorage.getItem(TXKEY);operationBusy=true;refreshEvidenceControls();
+ try{
+  const record=await readEvidence(c.violationPhoto);
+  if(!record||!matchesEvidence(c,record,'violation'))throw Error('صورة المخالفة غير موجودة، أعد التصوير.');
+  if(getTransactionLog().some(e=>e.action==='violation'&&e.violationPhotoId===c.violationPhoto&&e.violationDescription===description)){evidenceMessage('تم حفظ هذه المخالفة من قبل.');return}
+  c.violationDescription=description;c.violationSavedAt=new Date().toISOString();
+  addTransactionEvent(c,'violation','حفظ مخالفة مستقلة',{photoId:'',newPhotoId:'',capture:null});
+  if(!persist())throw Error('تعذر حفظ المخالفة');await flushData();
+  evidenceMessage('تم حفظ وصف المخالفة وصورتها الأصلية في سجل التسليم.');
+ }catch(e){Object.keys(c).forEach(k=>delete c[k]);Object.assign(c,before);persist();oldLog===null?dataStorage.removeItem(TXKEY):dataStorage.setItem(TXKEY,oldLog);evidenceMessage(e.message)}
+ finally{operationBusy=false;refreshEvidenceControls()}
 }
 function deleteViolationPhoto(){const c=customers[current];if(!c||c.saved||captureBusy||operationBusy||!c.violationPhoto)return;if(confirm('استبعاد صورة المخالفة من المسودة؟ سيظل الأصل مخزنًا للمراجعة.')){c.violationPhoto='';c.violationCapture=null;c.violationSavedAt=null;persist();renderEvidencePreviews(c);refreshEvidenceControls()}}
 async function saveDetail(){
@@ -1245,52 +1261,7 @@ function buildUserCredentialsText(){
  users.forEach((u,i)=>{lines.push('المستخدم '+(i+1));lines.push('اسم المستخدم: '+(u.username||'غير محدد'));lines.push('كلمة المرور: '+(u.passwordPlain||'غير متاحة لهذا الحساب القديم؛ سجّل الدخول مرة واحدة بعد تحديث البرنامج لتُضاف إلى ملف التصدير.'));lines.push('الصلاحية: '+(u.role==='admin'?'مدير النظام':'مستخدم'));lines.push('------------------------------')});
  return lines.join('\n')+'\n';
 }
-async function exportReviewBundle(){
- if(!window.JSZip||!window.XLSX){alert('مكتبات التصدير لم تُحمّل. تأكد من اتصال الإنترنت ثم أعد المحاولة.');return}
- const done=customers.filter(c=>c.saved);if(!done.length&&!confirm('لا توجد قراءات مكتملة. هل تريد تصدير ملف المراجعة مع سجل المعاملات الحالي؟'))return;
- const btn=[...document.querySelectorAll('button')].find(b=>b.getAttribute('onclick')==='exportReviewBundle()');if(btn){btn.disabled=true;btn.textContent='جارٍ تجهيز الحزمة...'}
- setExportStatus('جارٍ تجهيز ملف Excel وتجميع الصور الأصلية دون إعادة ضغط...');
- try{
-  const zip=new JSZip();
-  const imageFolder=zip.folder('صور_العدادات');
-  const violationFolder=zip.folder('صور_المخالفات');
-  const rows=[['المسلسل','المسار','رقم الاشتراك','اسم المشترك','حالة العداد','عدد الأدوار الكلي','عدد الأدوار الشغالة','القراءة السابقة','القراءة الحالية','الاستهلاك','تاريخ ووقت القراءة','صورة العداد','صورة المخالفة','وصف المخالفة','حالة المعاملة','القارئ','وقت التصوير','منطقة العمل','المنطقة المطابقة','نتيجة النطاق','دقة الموقع (م)','ملاحظات الموقع','مرجع حدود المنطقة','معرف الصورة','نطاق صورة المخالفة']];
-   const paths=[];
-  for(const c of done){
-   let imagePath='',violationPath='',violationZone='';
-   const stem=safeFilePart(c.name)+'_'+safeFilePart(c.facility||c.id)+'_'+safeFilePart(c.original);
-    const record=await readEvidence(c.original);if(!record?.blob?.size)throw new Error('الصورة الأصلية غير متاحة: '+c.name);
-    imagePath='صور_العدادات/'+stem+'.'+evidenceExtension(record.blob);imageFolder.file(stem+'.'+evidenceExtension(record.blob),record.blob,{compression:'STORE'});
-    if(c.violationPhoto){const v=await readEvidence(c.violationPhoto);if(!v?.blob?.size)throw new Error('صورة المخالفة غير متاحة: '+c.name);violationZone=zoneDisplay(v.location,v.region);violationPath='صور_المخالفات/'+stem+'_مخالفة.'+evidenceExtension(v.blob);violationFolder.file(stem+'_مخالفة.'+evidenceExtension(v.blob),v.blob,{compression:'STORE'});}
-    paths.push({imagePath,violationPath});
-   const consumption=String(c.reading??'').trim()&&String(c.last??'').trim()?Number(c.reading)-Number(c.last):NaN;
-   rows.push([c.serial??c.id,c.route||'',c.facility||'',c.name||'',c.meterStatus||'سليم',c.totalFloors??'',c.activeFloors??'',c.last||'',c.reading||'',Number.isFinite(consumption)?consumption:'',c.transactionAt?new Date(c.transactionAt).toLocaleString('ar-EG'):'',imagePath?'فتح الصورة':'لا توجد صورة',violationPath?'فتح صورة المخالفة':'لا توجد صورة',c.violationDescription||'','مكتملة',record.reader,record.at,publicZoneResult(record.location,record.region).assignedRegion,publicZoneResult(record.location,record.region).detectedRegion,zoneStatusLabel(record.location,record.region),publicZoneResult(record.location).accuracy??'',publicZoneResult(record.location).reason,publicZoneResult(record.location).zoneRevision,record.id,violationZone]);
-  }
-  const ws=XLSX.utils.aoa_to_sheet(rows);
-  ws['!cols']=[{wch:7},{wch:14},{wch:16},{wch:26},{wch:20},{wch:16},{wch:18},{wch:16},{wch:16},{wch:14},{wch:24},{wch:20},{wch:22},{wch:36},{wch:16}];
-  for(let r=1;r<rows.length;r++){
-   const {imagePath,violationPath}=paths[r-1];
-    if(imagePath)ws['L'+(r+1)].l={Target:imagePath,Tooltip:'فتح الصورة الأصلية'};
-    if(violationPath)ws['M'+(r+1)].l={Target:violationPath,Tooltip:'فتح صورة المخالفة الأصلية'};
-  }
-  ws['!cols'].push(...[20,28,20,20,28,18,38,38,38,35].map(wch=>({wch})));
-   ws['!autofilter']={ref:ws['!ref']};
-  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'كشف القراءات');
-  const log=getTransactionLog();const logRows=[['رقم العميل','اسم المشترك','رقم الاشتراك','المسار','القراءة','الحركة','السبب','التاريخ والوقت','المستخدم','القراءة الأصلية','القراءة الجديدة','الحالة الأصلية','الحالة الحالية','معرف الصورة الأصلية','معرف الصورة الحالية','منطقة العمل','نتيجة النطاق','مرجع الحدود'],...log.map(e=>[e.customerId,e.name,e.facility,e.route,e.reading,e.action==='completed'?'إكمال قراءة':e.action==='returned'?'مرتجع':e.action,e.reason||'',e.at||'',e.actor||'',e.oldReading??'',e.newReading??'',e.oldStatus||'',e.status||'',e.oldPhotoId||'',e.newPhotoId||e.photoId||'',publicZoneResult(e.capture?.location,e.region).assignedRegion,zoneStatusLabel(e.capture?.location,e.region),publicZoneResult(e.capture?.location,e.region).zoneRevision])];
-   const auditIds=new Set(log.flatMap(e=>[e.oldPhotoId,e.photoId,e.newPhotoId]).filter(Boolean));for(const id of auditIds){const x=await readEvidence(id);if(x)zip.file('صور_السجل/'+id+'.'+evidenceExtension(x.blob),x.blob,{compression:'STORE'});}
-  const logWs=XLSX.utils.aoa_to_sheet(logRows);logWs['!cols']=[12,26,16,14,14,18,28,24,18,16,16,18,18,38,38,20,27,38].map(wch=>({wch}));XLSX.utils.book_append_sheet(wb,logWs,'سجل الحركات');
-  const excelBytes=XLSX.write(wb,{bookType:'xlsx',type:'array',compression:false});zip.file('كشف_القراءات.xlsx',excelBytes,{compression:'STORE'});
-  zip.file('بيانات_المستخدمين.txt',buildUserCredentialsText());
-  zip.file('حدود_المناطق_المعتمدة.json',JSON.stringify(getZones(),null,2));
-  zip.file('اقرأني.txt','حزمة مراجعة قراءات العدادات\n\nافتح كشف_القراءات.xlsx. في عمود صورة العداد أو صورة المخالفة اضغط على "فتح الصورة" لفتح الملف المقابل داخل المجلد.\n\nالصور المرفقة هي الملفات الأصلية المحفوظة داخل البرنامج، ولم يتم تصغير أبعادها أو إعادة ضغطها عند التصدير. طريقة ضغط ZIP مضبوطة على STORE (بدون ضغط) للمحافظة على الملفات كما هي.\n\nعدد المعاملات المكتملة: '+done.length+'\n');
-  setExportStatus('جارٍ إنشاء ملف ZIP؛ قد يستغرق ذلك وقتًا حسب عدد الصور وحجمها...');
-  const blob=await zip.generateAsync({type:'blob',compression:'STORE'},meta=>{if(meta.percent%10<1)setExportStatus('جارٍ تجهيز الحزمة: '+Math.round(meta.percent)+'%')});
-  download('حزمة_مراجعة_العدادات.zip','application/zip',blob);
-  setExportStatus('تم تجهيز الحزمة بنجاح. الصور الأصلية أُدرجت دون إعادة ضغط أو تقليل للجودة.');
-  alert('تم تصدير حزمة المراجعة بنجاح. افتح ملف ZIP على الكمبيوتر وستجد ملف Excel ومجلدات الصور.');
- }catch(e){console.error(e);setExportStatus('تعذر التصدير: '+(e.message||'خطأ غير معروف'));alert('تعذر تجهيز حزمة المراجعة. تأكد من توفر مساحة كافية واتصال الإنترنت.');}
- finally{if(btn){btn.disabled=false;btn.innerHTML='<b>📦</b>تصدير حزمة المراجعة Excel + الصور بأعلى جودة'}}
-}
+function exportReviewBundle(){accessOpenExport()}
 function backupData(){
  const stamp=backupStamp();const payload=makeBackupPayload();
   exportEvidenceBackup(stamp,payload).catch(e=>alert('تعذر تجهيز النسخة الاحتياطية: '+e.message));
@@ -1298,7 +1269,7 @@ function backupData(){
  saveLocalBackup(payload).then(()=>setBackupLabel(new Date().toLocaleString('ar-EG'))).catch(()=>setBackupNotice('تعذر حفظ نقطة الاستعادة داخل المتصفح؛ صدّر الحزمة يدويًا.'));
 }
 function backupStamp(){const d=new Date();const z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'_'+z(d.getHours())+'-'+z(d.getMinutes())+'-'+z(d.getSeconds())}
-function makeBackupPayload(){return {version:5,cycleId,zones:getZones(),createdAt:new Date().toISOString(),cycle:currentCycle,customers,transactions:getTransactionLog(),archives:getCycleArchives(),authUsers:getAuthUsers()}}
+function makeBackupPayload(){return {version:6,accessProfile:accessProfile(),accessDevice:accessDevice(),accessCycles:accessCodes(),accessHandoffs:accessHandoffs(),accessReceipts:accessReceipts(),cycleId,zones:getZones(),createdAt:new Date().toISOString(),cycle:currentCycle,customers,transactions:getTransactionLog(),archives:getCycleArchives(),authUsers:getAuthUsers()}}
 function getCycleArchives(){try{return JSON.parse(dataStorage.getItem(CYCLE_KEY)||'[]')}catch(e){return []}}
 function setBackupLabel(v){const el=document.getElementById('backupLast');if(el)el.textContent=v}
 function setBackupNotice(v){const el=document.getElementById('backupNotice');if(el)el.textContent=v}
@@ -1329,7 +1300,7 @@ async function startNewCycle(){
   priorArchives===null?dataStorage.removeItem(CYCLE_KEY):dataStorage.setItem(CYCLE_KEY,priorArchives);priorTx===null?dataStorage.removeItem(TXKEY):dataStorage.setItem(TXKEY,priorTx);persist();
   alert('تعذر بدء الدورة الجديدة. بقيت الدورة السابقة. '+e.message);return;
  }finally{operationBusy=false;refreshEvidenceControls()}
- renderRows();renderTransactions();stats();alert('تمت أرشفة الدورة السابقة وبدء دورة جديدة. لن تُقبل صورة من الدورة الماضية.');
+ accessResetPlan();if(document.getElementById('administrator')?.classList.contains('active'))accessRenderSetup();renderRows();renderTransactions();stats();alert('تمت أرشفة الدورة السابقة وبدء دورة جديدة. اعتمد كود الدورة الجديدة الموحد قبل تسجيل القراءات.');
 }
 function openBackupDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(BACKUP_DB,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('snapshots'))req.result.createObjectStore('snapshots',{keyPath:'id'})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
 async function saveLocalBackup(payload){const db=await openBackupDB();await new Promise((resolve,reject)=>{const tx=db.transaction('snapshots','readwrite');tx.objectStore('snapshots').put({id:'latest',payload,createdAt:payload.createdAt});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});db.close()}
@@ -1383,13 +1354,13 @@ function prepareManagerFirstRun(){try{if(localStorage.getItem(AUTH_SETUP_REV_KEY
 function restoreSession(){try{let session=JSON.parse(sessionStorage.getItem(SESSION_KEY)||'null');let users=getAuthUsers();if(session&&users.some(u=>u.username===session.username)){openApp(session.username,session.role||'reader');return}}catch(e){}setAuthMode()}
 function digitsOnly(value){const map={'٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9','۰':'0','۱':'1','۲':'2','۳':'3','۴':'4','۵':'5','۶':'6','۷':'7','۸':'8','۹':'9'};return String(value||'').replace(/[٠-٩۰-۹]/g,ch=>map[ch]||ch).replace(/[^0-9]/g,'')}
 function fixRtlDigits(value,kind){return digitsOnly(value)}
-async function importInvoicePdf(file){if(!window.pdfjsLib)throw new Error('مكتبة قراءة PDF لم تُحمّل؛ افتح البرنامج مع اتصال بالإنترنت ثم أعد المحاولة.');pdfjsLib.GlobalWorkerOptions.workerSrc='./vendor/pdf.worker.min.js';const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;let currentRoute='',rows=[];for(let pageNo=1;pageNo<=pdf.numPages;pageNo++){const page=await pdf.getPage(pageNo),content=await page.getTextContent(),groups=new Map();for(const it of content.items){if(!it.str||!it.str.trim()||!it.transform)continue;const x=it.transform[4],y=page.view[3]-it.transform[5],key=Math.round(y/2)*2;let g=groups.get(key);if(!g){g={y,parts:[]};groups.set(key,g)}g.parts.push({x,y,text:it.str.trim()})}for(const g of [...groups.values()].sort((a,b)=>a.y-b.y)){const nums=g.parts.map(z=>({...z,d:digitsOnly(z.text)}));const routePart=nums.find(z=>z.x>575&&z.x<690&&z.d.length>=12&&z.d.length<=18);if(routePart){currentRoute=fixRtlDigits(routePart.text,'route');continue}const serialPart=nums.find(z=>z.x>680&&z.d.length>=1&&z.d.length<=4);const subPart=nums.find(z=>z.x>520&&z.x<680&&z.d.length>=18&&z.d.length<=24);if(serialPart&&subPart){const nameParts=g.parts.filter(z=>z.x>=350&&z.x<=535&&!digitsOnly(z.text)).sort((a,b)=>b.x-a.x);const name=nameParts.map(z=>z.text).join(' ').replace(/\s+/g,' ').trim();const serial=fixRtlDigits(serialPart.text,'serial'),subscription=fixRtlDigits(subPart.text,'subscription');if(name&&serial&&subscription&&currentRoute)rows.push({serial,route:currentRoute,subscription,name,page:pageNo})}}}if(!rows.length)throw new Error('لم أتمكن من استخراج صفوف العملاء من هذا الملف.');const unique=[],seen=new Set();for(const r of rows){const key=r.route+'|'+r.subscription;if(seen.has(key))continue;seen.add(key);unique.push(r)}return unique.map((r,i)=>({id:i+1,serial:r.serial,route:r.route,facility:r.subscription,name:r.name,last:'',reading:'',original:'',marked:'',saved:false,meterStatus:'سليم'}))}
+async function importInvoicePdf(file){if(!window.pdfjsLib)throw new Error('مكتبة قراءة PDF لم تُحمّل؛ افتح البرنامج مع اتصال بالإنترنت ثم أعد المحاولة.');pdfjsLib.GlobalWorkerOptions.workerSrc='./vendor/pdf.worker.min.js';const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;let currentRoute='',rows=[];for(let pageNo=1;pageNo<=pdf.numPages;pageNo++){const page=await pdf.getPage(pageNo),content=await page.getTextContent(),groups=new Map();for(const it of content.items){if(!it.str||!it.str.trim()||!it.transform)continue;const x=it.transform[4],y=page.view[3]-it.transform[5],key=Math.round(y/2)*2;let g=groups.get(key);if(!g){g={y,parts:[]};groups.set(key,g)}g.parts.push({x,y,text:it.str.trim()})}for(const g of [...groups.values()].sort((a,b)=>a.y-b.y)){const nums=g.parts.map(z=>({...z,d:digitsOnly(z.text)}));const routePart=nums.find(z=>z.x>575&&z.x<690&&z.d.length>=12&&z.d.length<=18);if(routePart){currentRoute=fixRtlDigits(routePart.text,'route');continue}const serialPart=nums.find(z=>z.x>680&&z.d.length>=1&&z.d.length<=4);const subPart=nums.find(z=>z.x>520&&z.x<680&&z.d.length>=18&&z.d.length<=24);if(serialPart&&subPart){const nameParts=g.parts.filter(z=>z.x>=350&&z.x<=535&&!digitsOnly(z.text)).sort((a,b)=>b.x-a.x);const name=nameParts.map(z=>z.text).join(' ').replace(/\s+/g,' ').trim();const serial=fixRtlDigits(serialPart.text,'serial'),subscription=fixRtlDigits(subPart.text,'subscription');if(name&&serial&&subscription&&currentRoute)rows.push({serial,route:currentRoute,subscription,name,page:pageNo})}}}if(!rows.length)throw new Error('لم أتمكن من استخراج صفوف العملاء من هذا الملف.');return rows.map((r,i)=>({id:i+1,serial:r.serial,route:r.route,facility:r.subscription,name:r.name,last:'',reading:'',original:'',marked:'',saved:false,meterStatus:'سليم'}))}
 async function importData(input){
  if(captureBusy||operationBusy){input.value='';return}
  if(!adminImportAuthorized){alert('يجب فتح الاستيراد من Administrator.');input.value='';return}
  adminImportAuthorized=false;
  const f=input.files?.[0];if(!f)return;
- msg('تم اختيار الملف: '+f.name+'، جارٍ تجهيز الاستيراد...');
+ operationBusy=true;msg('تم اختيار الملف: '+f.name+'، جارٍ تجهيز الاستيراد...');
  try{
   const regionName=prompt('اكتب اسم المنطقة لهذا الملف قبل الاستيراد:');
   if(regionName===null)return;
@@ -1399,28 +1370,28 @@ async function importData(input){
   if(existing){alert('هذه المنطقة مضافة مسبقًا، لا يمكن استيرادها مرة أخرى.');return}
   let parsed=[];
   if(f.type==='application/pdf'||/\\.pdf$/i.test(f.name)){msg('جارٍ قراءة صفحات كشف PDF...');parsed=await importInvoicePdf(f)}
-  else{
-   const text=await f.text(),lines=text.replace(/^\uFEFF/,'').split(/\r?\n/).filter(Boolean);
-   parsed=lines.slice(1).map((line,i)=>{const z=line.split(',').map(v=>v.replace(/^\"|\"$/g,''));return{id:i+1,serial:z[0]||i+1,route:z[1]||'',facility:z[2]||'',name:z[3]||'',last:'',reading:'',original:'',marked:'',saved:false}}).filter(x=>x.name)
-  }
+  else parsed=await accessImportRows(f);
+  parsed=accessValidateRoster(parsed,customers);
   if(parsed.length){
    const nextId=customers.reduce((m,c)=>Math.max(m,Number(c.id)||0),0)+1;
    parsed=parsed.map((c,i)=>({...c,id:nextId+i,region,saved:false,reading:'',original:'',marked:''}));
-   customers=[...customers,...parsed];
+   const prior=customers;customers=[...customers,...parsed];
    selectedRegionFilter=region;selectedRouteFilter='all';current=0;selectedCustomerIds.clear();
-   persist();renderRows();renderTransactions();stats();
+   try{if(!persist())throw Error('تعذر حفظ الكشف');await flushData()}catch(e){customers=prior;persist();throw e}
+   renderRows();renderTransactions();stats();
    msg('تم استيراد '+parsed.length+' مشترك من '+region+' بنجاح');
    if(document.getElementById('administrator')?.classList.contains('active'))renderZoneAdmin();
    alert('تمت إضافة '+parsed.length+' مشترك إلى '+region+' بنجاح. لم يتم استبدال العملاء السابقين.');
   }else alert('لم يتم العثور على صفوف بيانات مناسبة');
  }catch(e){console.error(e);alert(e.message||'تعذر قراءة الملف')}
- finally{input.value=''}
+ finally{operationBusy=false;input.value=''}
 }
 // Startup runs after evidence-v2.js is loaded.
 </script>
 <script src="./evidence-v2.js"></script>
 <script src="./zones-v21.js"></script>
-<script>initializeEvidenceState().then(()=>{load();stats();renderRows();renderTransactions();prepareManagerFirstRun();restoreSession();startBackupScheduler()}).catch(e=>{document.getElementById('authError').textContent='تعذر فتح قاعدة بيانات التطبيق. أعد تشغيل التطبيق.';document.getElementById('authSubmit').disabled=true;console.error(e)})</script>
+<script src="./access-v22.js"></script>
+<script>initializeEvidenceState().then(async()=>{load();await initializeAccessState();accessReceiptStats();stats();renderRows();renderTransactions();prepareManagerFirstRun();restoreSession();startBackupScheduler()}).catch(e=>{document.getElementById('authError').textContent='تعذر فتح قاعدة بيانات التطبيق. أعد تشغيل التطبيق.';document.getElementById('authSubmit').disabled=true;console.error(e)})</script>
 <style id="auth-visibility-fix">
 /* Prevent the premium login layout from overriding the hidden state. */
 #authScreen.hidden{display:none!important;visibility:hidden!important;pointer-events:none!important}

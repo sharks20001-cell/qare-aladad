@@ -13,6 +13,7 @@ const assert=require('node:assert/strict');
   await page.evaluate(()=>{
    sessionStorage.setItem(SESSION_KEY,JSON.stringify({username:'test-manager',role:'admin'}));
    openApp('test-manager','admin');
+   dataStorage.setItem(ACCESS_PROFILE,JSON.stringify({branchCode:'TANTA',readerCode:'R001',readerName:'Test'}));dataStorage.setItem(ACCESS_CYCLES,JSON.stringify({[cycleId]:'2027-01'}));
    customers=[{id:1,serial:'10',name:'TEST A',facility:'123456',route:'001',region:'اختبار',last:'10',reading:'',saved:false},{id:2,serial:'20',name:'TEST B',facility:'123457',route:'001',region:'اختبار',last:'20',reading:'',saved:false}];persist();renderRows();openDetail(0);
    dataStorage.setItem(ZONE_KEY,JSON.stringify({regions:[{region:'اختبار',revision:'test-revision',polygons:[[[[31.11,30.11],[31.14,30.11],[31.14,30.14],[31.11,30.14],[31.11,30.11]]]]}],history:[]}));
    window.testNativeOptions=null;

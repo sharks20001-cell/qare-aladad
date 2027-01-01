@@ -103,7 +103,7 @@ async function stampEvidence(record){
 async function captureEvidence(kind){
  if(captureBusy||operationBusy)return false;
  const c=customers[current],reader=activeReader(),camera=nativePlugins()?.Camera;
- if(!c||c.saved||!reader)return false;
+ if(!c||c.saved||!reader||!accessRequireSetup())return false;
  if(!camera?.getPhoto){evidenceMessage('التصوير المباشر متاح داخل تطبيق Android فقط. لا يُسمح باستيراد الصور.');return false}
  const status=c.meterStatus||'سليم',capturedCycle=cycleId,customerKey=identityOf(c);
  captureBusy=true;refreshEvidenceControls();
@@ -113,7 +113,7 @@ async function captureEvidence(kind){
   const at=new Date().toISOString(),blob=decodePhoto(photo);
   const location=await captureLocation(c.region);
   if(!customers.includes(c)||activeReader()!==reader||cycleId!==capturedCycle||identityOf(c)!==customerKey||(c.meterStatus||'سليم')!==status||c.saved)throw new Error('تغير المشترك أو حالته؛ أعد التصوير');
-  const record={id:evidenceId(),source:'native-camera',kind,cycleId:capturedCycle,customerKey,name:c.name,facility:c.facility,route:c.route,region:c.region||'',status,reader,at,location,blob,thumbnail:await thumbnailFor(blob)};
+  const record={id:evidenceId(),source:'native-camera',kind,cycleId:capturedCycle,customerKey,name:c.name,serial:String(c.serial??c.id),facility:c.facility,route:c.route,region:c.region||'',status,reader,at,location,blob,thumbnail:await thumbnailFor(blob)};
   await storeEvidence(record);
   const before={...c};
   if(kind==='meter'){c.original=record.id;c.marked='';c.capture=evidenceMeta(record)}

@@ -13,8 +13,11 @@ const els=new Map();
 const sandbox={console,crypto:crypto.webcrypto,Blob,URL,atob,Date,setTimeout,clearTimeout,setInterval,localStorage:makeStorage(),sessionStorage:makeStorage(),document:{querySelector:()=>null,querySelectorAll:()=>[],getElementById:id=>{if(!els.has(id))els.set(id,el());return els.get(id)}},window:{},confirm:()=>true,prompt:()=>'',alert:()=>{}};
 const ctx=vm.createContext(sandbox);
 vm.runInContext(main,ctx);vm.runInContext(evidence,ctx);vm.runInContext(fs.readFileSync(path.join(__dirname,'../www/zones-v21.js'),'utf8'),ctx);
+vm.runInContext(fs.readFileSync(path.join(__dirname,'../www/access-v22.js'),'utf8'),ctx);
 vm.runInContext(`
  const fakePhotos=new Map();
+ scheduleStateFlush=()=>{};
+ dataStorage.setItem(ACCESS_PROFILE,JSON.stringify({branchCode:'TANTA',readerCode:'R001',readerName:'Test'}));dataStorage.setItem(ACCESS_DEVICE,'test-device');dataStorage.setItem(ACCESS_CYCLES,JSON.stringify({'initial-v2':'2027-01','other':'2027-02'}));
  scheduleStateFlush=()=>{};
  flushData=async()=>{};
  storeEvidence=async record=>fakePhotos.set(record.id,record);
