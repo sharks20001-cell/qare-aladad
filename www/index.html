@@ -736,7 +736,22 @@ main>.screen .card{position:relative;z-index:1;}
 }
 </style>
 
-</head>
+<style id="customer-table-sizing">
+#customers .tablewrap table{width:100%!important;min-width:0!important;table-layout:fixed!important;font-size:10px!important}
+#customers th,#customers td{padding:5px 1px!important;box-sizing:border-box;overflow-wrap:anywhere;white-space:normal}
+#customers th:nth-child(1){width:6%}
+#customers th:nth-child(2){width:8%}
+#customers th:nth-child(3){width:8%}
+#customers th:nth-child(4){width:23%}
+#customers th:nth-child(5){width:21%}
+#customers th:nth-child(6){width:11%}
+#customers th:nth-child(7){width:7%}
+#customers th:nth-child(8){width:8%}
+#customers th:nth-child(9){width:8%}
+#customers td:nth-child(4){font-size:9px!important;word-break:break-all}
+#customers td button,#customers td input{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box;padding:5px 0!important;font-size:10px!important}
+#customers td input[type=checkbox]{width:14px!important}
+</style></head>
 <body>
 <section class="auth-screen auth-premium-screen" id="authScreen">
  <img class="auth-water-scene" alt="" aria-hidden="true"
